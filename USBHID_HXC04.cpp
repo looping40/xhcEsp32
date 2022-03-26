@@ -29,35 +29,34 @@ esp_err_t arduino_usb_event_handler_register_with(esp_event_base_t event_base, i
     HID_USAGE_PAGE_N ( HID_USAGE_PAGE_VENDOR, 2   ),\
     HID_USAGE        ( 0x01                       ),\
     HID_COLLECTION   ( HID_COLLECTION_APPLICATION ),\
-      /* Report ID if any */\
-      __VA_ARGS__ \
+      HID_REPORT_ID      ( 4 )                      /* Report ID 4 */\
       /* Input */ \
-      HID_USAGE       ( 0x02                                   ),\
-      HID_LOGICAL_MIN ( 0x00                                   ),\
-      HID_LOGICAL_MAX ( 0xff                                   ),\
-      HID_REPORT_SIZE ( 8                                      ),\
-      HID_REPORT_COUNT( report_size                            ),\
-      HID_INPUT       ( HID_DATA | HID_VARIABLE | HID_ABSOLUTE ),\
-      /* Output */ \
-      HID_USAGE       ( 0x03                                    ),\
-      HID_LOGICAL_MIN ( 0x00                                    ),\
-      HID_LOGICAL_MAX ( 0xff                                    ),\
-      HID_REPORT_SIZE ( 8                                       ),\
-      HID_REPORT_COUNT( report_size                             ),\
-      HID_OUTPUT      ( HID_DATA | HID_VARIABLE | HID_ABSOLUTE  ),\
+      HID_USAGE          ( 0x01                                   ),\
+      HID_LOGICAL_MIN_N  ( 0x00 , 2                               ),\
+      HID_LOGICAL_MAX_N  ( 0xff , 2                               ),\
+      HID_REPORT_SIZE    ( 8                                      ),\
+      HID_REPORT_COUNT   ( 5                                      ),\
+      HID_INPUT          ( HID_DATA | HID_VARIABLE | HID_ABSOLUTE ),\
+    HID_COLLECTION_END, \
+    \
+    HID_USAGE_PAGE_N ( HID_USAGE_PAGE_VENDOR, 2   ),\
+    HID_USAGE        ( 0x01                       ),\
+    HID_COLLECTION   ( HID_COLLECTION_APPLICATION ),\
+      HID_REPORT_ID      ( 6 )                      /* Report ID 6 */\
       /* Feature */ \
-      HID_USAGE       ( 0x04                                    ),\
-      HID_LOGICAL_MIN ( 0x00                                    ),\
-      HID_LOGICAL_MAX ( 0xff                                    ),\
-      HID_REPORT_SIZE ( 8                                       ),\
-      HID_REPORT_COUNT( report_size                             ),\
-      HID_FEATURE     ( HID_DATA | HID_VARIABLE | HID_ABSOLUTE  ),\
+      HID_USAGE          ( 0x01                                    ),\
+      HID_LOGICAL_MIN_N  ( 0x00 , 2                                ),\
+      HID_LOGICAL_MAX_N  ( 0xff , 2                                ),\
+      HID_REPORT_SIZE    ( 8                                       ),\
+      HID_REPORT_COUNT   ( 7                                       ),\
+      HID_FEATURE        ( HID_DATA | HID_VARIABLE | HID_ABSOLUTE  ),\
     HID_COLLECTION_END \
 
-#define TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE_LEN 46
+
+#define TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE_LEN 23
 
 // max size is 64 and we need one byte for the report ID
-static uint8_t HID_VENDOR_REPORT_SIZE = 63;
+static uint8_t HID_VENDOR_REPORT_SIZE = 40;
 static uint8_t feature[64];
 static xQueueHandle rx_queue = NULL;
 static bool prepend_size = false;
