@@ -1,10 +1,10 @@
 #include "USB.h"
 #include "USBHID_HXC04.h"
+#include "screens.h"
+#include "globals.h"
 
 USBHIDXHC04ESP32 Vendor;
 
-const int buttonPin = 0;
-int previousButtonState = HIGH;
 
 static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data){
   if(event_base == ARDUINO_USB_HID_HXC04_EVENTS){
@@ -34,27 +34,22 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 }
 
 void setup() {
-  pinMode(buttonPin, INPUT_PULLUP);
-  pinMode(21, INPUT_PULLUP);
-  Serial.begin(115200);
+  
   Vendor.onEvent(vendorEventCallback);
   Vendor.begin();
   USB.begin();
 
-  Serial.println("Setup done");
+  //Serial.println("Setup done");
 }
 
 void loop() {
-  int buttonState = digitalRead(buttonPin);
-  if ((buttonState != previousButtonState) && (buttonState == LOW)) {
-    Vendor.println("Hello World!");
-  }
-  previousButtonState = buttonState;
   while(Vendor.available()){
     Serial.write(Vendor.read());
   }
 
-  if (!digitalRead(21)){
-    Serial.println("+");
-  }
+  fsm_task();
+
+  /*if (btBleu.pressed()){
+    Serial.println("bleu");
+  }*/
 }

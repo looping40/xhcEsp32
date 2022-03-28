@@ -190,6 +190,8 @@
                 "C:\\Users\\Nico\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\2.0.2\\cores\\esp32",
                 "C:\\Users\\Nico\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\2.0.2\\variants\\esp32s2",
                 "C:\\Users\\Nico\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\2.0.2\\libraries\\USB\\src",
+                "C:\\Users\\Nico\\Documents\\Arduino\\libraries\\arduino-fsm",
+                "C:\\Users\\Nico\\Documents\\Arduino\\libraries\\Button",
                 "c:\\users\\nico\\appdata\\local\\arduino15\\packages\\esp32\\tools\\xtensa-esp32s2-elf-gcc\\gcc8_4_0-esp-2021r2\\xtensa-esp32s2-elf\\include\\c++\\8.4.0",
                 "c:\\users\\nico\\appdata\\local\\arduino15\\packages\\esp32\\tools\\xtensa-esp32s2-elf-gcc\\gcc8_4_0-esp-2021r2\\xtensa-esp32s2-elf\\include\\c++\\8.4.0\\xtensa-esp32s2-elf",
                 "c:\\users\\nico\\appdata\\local\\arduino15\\packages\\esp32\\tools\\xtensa-esp32s2-elf-gcc\\gcc8_4_0-esp-2021r2\\xtensa-esp32s2-elf\\include\\c++\\8.4.0\\backward",
