@@ -3,6 +3,7 @@
 
 #include <arduino.h>
 #include <Button.h>
+#include <MultiEncoder.h>
 
 extern String COORD_SYS[9];
 extern String AXIS[5];

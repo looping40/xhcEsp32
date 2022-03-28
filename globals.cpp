@@ -13,17 +13,23 @@ long oldEncLeft  = 0;
 long oldEncRight  = 0;
 
 
+Button btBleu(14);
 Button btJaune(16); 
-Button btBleu(17);
 Button btVert(15);
     
 Button btPad1(18);
-Button btPad2(15);
+Button btPad2(5);//!
 Button btPad3(20);
 Button btPad4(19);
 
 Button btEncLeft(6);
 Button btEncRight(7);
+
+/*
+//Todo:
+Encoder wheel(2,3);
+Encoder encLeft(4,5);
+Encoder encRight(8,9);*/
 
 config cfg;
 

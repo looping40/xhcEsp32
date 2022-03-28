@@ -41,7 +41,7 @@ void State_init::on_enter(){
   Serial1.begin(9600); 
   
   #ifdef printDbg
-  Serial.println ("starting...");
+  Serial.println ("state_init...");
   #endif 
 
   fsm.add_transition(&state_init, &state_main,
@@ -440,7 +440,7 @@ void State_touchOff_axis::on_state(){
 }
 
 void appendLog(const char *format, ...){
-  return;
+  //return;
 
   char buff[128];
   va_list args;
