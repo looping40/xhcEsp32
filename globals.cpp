@@ -13,9 +13,9 @@ long oldEncLeft  = 0;
 long oldEncRight  = 0;
 
 
-Button btBleu(14);
-Button btJaune(16); 
-Button btVert(15);
+Button btBleu(16);
+Button btJaune(15); 
+Button btVert(14);
     
 Button btPad1(18);
 Button btPad2(5);//!
@@ -37,3 +37,7 @@ bool isBtReady[9] ={true, true, true, true, true, true, true, true, true};
 
 
 uint8_t hidRcvData[60];
+
+struct whb04_out_data output_report = { 0 };
+
+volatile uint8_t day = 0;

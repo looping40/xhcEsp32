@@ -61,4 +61,30 @@ extern bool isBtReady[9];
 
 extern uint8_t hidRcvData[60];
 
+
+struct whb04_out_data{
+	/* header of our packet */
+	uint16_t	magic; 
+	/* day of the month .. funny i know*/
+	uint8_t		day;
+        struct
+        {
+          uint16_t	p_int;
+          uint16_t	p_frac;
+        }pos[6];
+
+	/* speed */
+	uint16_t	feedrate_ovr;
+	uint16_t	sspeed_ovr;
+	uint16_t	feedrate;
+	uint16_t	sspeed;
+
+	uint8_t    step_mul;
+	uint8_t    state;
+};
+
+extern struct whb04_out_data output_report;
+
+extern volatile uint8_t day;
+
 #endif

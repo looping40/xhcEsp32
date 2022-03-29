@@ -2,6 +2,7 @@
 #include "USBHID_HXC04.h"
 #include "screens.h"
 #include "globals.h"
+#include "usb_func.h"
 
 USBHIDXHC04ESP32 Vendor;
 
@@ -13,13 +14,15 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
       case ARDUINO_USB_HID_VENDOR_GET_FEATURE_EVENT:
         Serial.printf("HID VENDOR GET FEATURE: len:%u\n", data->len);
         break;
+
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
         Serial.printf("HID VENDOR SET FEATURE: len:%u\n", data->len);
-        for(uint16_t i=0; i<data->len; i++){
+        for(uint16_t i=0; i < data->len; i++){
           Serial.printf("0x%02X ",data->buffer);
         }
         Serial.println();
         break;
+
       case ARDUINO_USB_HID_VENDOR_OUTPUT_EVENT:
         Serial.printf("HID VENDOR OUTPUT: len:%u\n", data->len);
         // for(uint16_t i=0; i<data->len; i++){
@@ -33,23 +36,30 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
   }
 }
 
-void setup() {
-  
+void setup() {  
   Vendor.onEvent(vendorEventCallback);
   Vendor.begin();
+  USB.VID( 0x10CE);
+  USB.PID( 0xEB6E);
   USB.begin();
-
-  //Serial.println("Setup done");
 }
 
+
 void loop() {
+  uint8_t i = 0;
+  uint8_t buff[20] = {0};
+  
   while(Vendor.available()){
     Serial.write(Vendor.read());
+    buff[i] = Vendor.read();
+    i++;
+  }
+
+  if (i){
+    xhc_recv(buff);
   }
 
   fsm_task();
 
-  /*if (btBleu.pressed()){
-    Serial.println("bleu");
-  }*/
+
 }

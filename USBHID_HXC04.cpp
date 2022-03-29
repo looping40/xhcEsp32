@@ -53,10 +53,10 @@ esp_err_t arduino_usb_event_handler_register_with(esp_event_base_t event_base, i
     HID_COLLECTION_END \
 
 
-#define TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE_LEN 23
+#define TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE_LEN 48
 
 // max size is 64 and we need one byte for the report ID
-static uint8_t HID_VENDOR_REPORT_SIZE = 40;
+static uint8_t HID_VENDOR_REPORT_SIZE = 64;
 static uint8_t feature[64];
 static xQueueHandle rx_queue = NULL;
 static bool prepend_size = false;
@@ -74,7 +74,7 @@ USBHIDXHC04ESP32::USBHIDXHC04ESP32(uint8_t report_size, bool prepend): hid(){
     }
 }
 
-uint16_t USBHIDXHC04ESP32::_onGetDescriptor(uint8_t* dst){
+uint16_t USBHIDXHC04ESP32::_onGetDescriptor(uint8_t* dst){        
     uint8_t report_descriptor[] = {
         TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE(HID_VENDOR_REPORT_SIZE, HID_REPORT_ID(HID_REPORT_ID_VENDOR))
     };

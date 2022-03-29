@@ -1,0 +1,12 @@
+#ifndef usb_func_h
+#define usb_func_h
+
+#include <arduino.h>
+
+#define WHBxx_MAGIC 0xFDFE 
+
+void xhc_recv( uint8_t *data );
+
+
+
+#endif
