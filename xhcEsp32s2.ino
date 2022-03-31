@@ -6,7 +6,7 @@
 
 
 static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data){
-  Serial.printf("INO vendorEventCallback %u\n", event_base);
+  //Serial.printf("INO vendorEventCallback %u\n", event_base);
     
   if(event_base == ARDUINO_USB_HID_HXC04_EVENTS){
     arduino_usb_hid_vendor_event_data_t * data = (arduino_usb_hid_vendor_event_data_t*)event_data;
@@ -23,11 +23,11 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
         xhc_recv( const_cast<uint8_t*>(data->buffer) );
         
-        Serial.printf("HID VENDOR SET FEATURE: len:%u\n", data->len);
+        /*Serial.printf("HID VENDOR SET FEATURE: len:%u\n", data->len);
         for(uint16_t i=0; i<data->len; i++){
           Serial.printf("0x%.2X ",data->buffer[i]);
         }
-        Serial.println();
+        Serial.println();*/
         break;
 
       case ARDUINO_USB_HID_VENDOR_OUTPUT_EVENT:
@@ -41,6 +41,23 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
         break;
     }
   }
+}
+
+void print_screen(){
+  Serial.printf( "magic:%.2X\n", output_report.magic);
+  Serial.printf( "day:%u\n", output_report.day);
+  Serial.printf( "feedrate_ovr:%u\n", output_report.feedrate_ovr );
+  Serial.printf( "sspeed_ovr: %u\n", output_report.sspeed_ovr );  
+  Serial.printf( "feedrate: %u\n", output_report.feedrate );
+  Serial.printf( "sspeed: %u\n", output_report.sspeed );
+  Serial.printf( "step_mul: %u\n", output_report.step_mul );
+  Serial.printf( "state: %u\n", output_report.state );
+
+  for (uint8_t i=0; i < 6; i++){
+    Serial.printf("pos[%u]: %u.%u\n", i, output_report.pos[i].p_int, output_report.pos[i].p_frac);
+  }
+
+  Serial.println();
 }
 
 
@@ -66,12 +83,14 @@ void setup() {
 
 void loop() {
   
-  if(false){
-    xhc_send();
-  }
-
   if( g_render_lcd){
-    Serial.println("Update screen is reaquired");
+    //Serial.println("Update screen is required");
+
+    print_screen();
+
+    xhc_send();
+
+    g_render_lcd = 0;
   }
 
   fsm_task();
