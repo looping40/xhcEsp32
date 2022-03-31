@@ -4,6 +4,8 @@
 #include <arduino.h>
 #include <Button.h>
 #include <MultiEncoder.h>
+#include "USBHID_HXC04.h"
+
 
 extern String COORD_SYS[9];
 extern String AXIS[5];
@@ -59,32 +61,45 @@ extern bool is_ready;
 
 extern bool isBtReady[9];
 
-extern uint8_t hidRcvData[60];
+//extern uint8_t hidRcvData[60];
 
 
-struct whb04_out_data{
+struct __attribute__((packed)) whb04_out_data {
 	/* header of our packet */
-	uint16_t	magic; 
+	uint16_t magic; 
 	/* day of the month .. funny i know*/
-	uint8_t		day;
-        struct
-        {
-          uint16_t	p_int;
-          uint16_t	p_frac;
-        }pos[6];
+	uint8_t day;
+    struct {
+        uint16_t p_int;
+        uint16_t p_frac;
+    }pos[6];
 
 	/* speed */
-	uint16_t	feedrate_ovr;
-	uint16_t	sspeed_ovr;
-	uint16_t	feedrate;
-	uint16_t	sspeed;
+	uint16_t feedrate_ovr;
+	uint16_t sspeed_ovr;
+	uint16_t feedrate;
+	uint16_t sspeed;
 
-	uint8_t    step_mul;
-	uint8_t    state;
-};
+	uint8_t step_mul;
+	uint8_t state;
+} ;
 
-extern struct whb04_out_data output_report;
+struct __attribute__((packed)) whb0x_in_data {
+	uint8_t	id;    //nico
+	uint8_t	btn_1;
+	uint8_t	btn_2;
+	uint8_t	wheel_mode;
+	int8_t wheel;
+	uint8_t	xor_day;
+} ;
+
+
+extern whb04_out_data output_report;
+extern whb0x_in_data in_report;
 
 extern volatile uint8_t day;
+extern int g_render_lcd;
+
+extern USBHIDXHC04ESP32 Vendor;
 
 #endif

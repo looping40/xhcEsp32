@@ -4,30 +4,37 @@
 #include "globals.h"
 #include "usb_func.h"
 
-USBHIDXHC04ESP32 Vendor;
-
 
 static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data){
+  Serial.printf("INO vendorEventCallback %u\n", event_base);
+    
   if(event_base == ARDUINO_USB_HID_HXC04_EVENTS){
     arduino_usb_hid_vendor_event_data_t * data = (arduino_usb_hid_vendor_event_data_t*)event_data;
     switch (event_id){
       case ARDUINO_USB_HID_VENDOR_GET_FEATURE_EVENT:
+        //ca fonctionne ici "Get report 4"
         Serial.printf("HID VENDOR GET FEATURE: len:%u\n", data->len);
+        for (int i=0;i < data->len;i++){
+          Serial.printf("0x%.2x ", data->buffer[i]);
+        }
+        Serial.println();
         break;
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
+        xhc_recv( const_cast<uint8_t*>(data->buffer) );
+        
         Serial.printf("HID VENDOR SET FEATURE: len:%u\n", data->len);
-        for(uint16_t i=0; i < data->len; i++){
-          Serial.printf("0x%02X ",data->buffer);
+        for(uint16_t i=0; i<data->len; i++){
+          Serial.printf("0x%.2X ",data->buffer[i]);
         }
         Serial.println();
         break;
 
       case ARDUINO_USB_HID_VENDOR_OUTPUT_EVENT:
         Serial.printf("HID VENDOR OUTPUT: len:%u\n", data->len);
-        // for(uint16_t i=0; i<data->len; i++){
-        //   Serial.write(Vendor.read());
-        // }
+         for(uint16_t i=0; i<data->len; i++){
+           Serial.write(Vendor.read());
+         }
         break;
       
       default:
@@ -36,27 +43,35 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
   }
 }
 
+
 void setup() {  
   Vendor.onEvent(vendorEventCallback);
   Vendor.begin();
-  USB.VID( 0x10CE);
-  USB.PID( 0xEB6E);
+
+  USB.usbVersion(0x0110);
+  USB.usbClass(0);
+  USB.usbSubClass(0);
+  USB.usbProtocol(0);
+  USB.VID(0x10CE);
+  USB.PID(0xEB70);
+  USB.usbProtocol(0);
+  USB.firmwareVersion(0);
+  USB.manufacturerName("Nicolas");
+  USB.productName("Xhc04");
+  USB.serialNumber("12345");
+  USB.usbPower(0x64);
   USB.begin();
 }
 
 
 void loop() {
-  uint8_t i = 0;
-  uint8_t buff[20] = {0};
   
-  while(Vendor.available()){
-    Serial.write(Vendor.read());
-    buff[i] = Vendor.read();
-    i++;
+  if(false){
+    xhc_send();
   }
 
-  if (i){
-    xhc_recv(buff);
+  if( g_render_lcd){
+    Serial.println("Update screen is reaquired");
   }
 
   fsm_task();

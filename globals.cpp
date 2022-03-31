@@ -36,8 +36,12 @@ config cfg;
 bool isBtReady[9] ={true, true, true, true, true, true, true, true, true};
 
 
-uint8_t hidRcvData[60];
+//uint8_t hidRcvData[60];
 
 struct whb04_out_data output_report = { 0 };
+struct whb0x_in_data in_report = { .id = 0x04 };
 
 volatile uint8_t day = 0;
+int g_render_lcd = 0;
+
+USBHIDXHC04ESP32 Vendor(5);

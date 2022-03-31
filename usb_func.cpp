@@ -1,7 +1,6 @@
 #include "usb_func.h"
 #include "globals.h"
 
-#ifndef toto
 
 /* recive state machine */
 void xhc_recv( uint8_t *data ){
@@ -36,7 +35,25 @@ void xhc_recv( uint8_t *data ){
   
   /* update XOR key */
   day = output_report.day;
-  //Todo: g_render_lcd = 1;
+  g_render_lcd = 1;
 }
 
-#endif
+
+void xhc_send( ){
+  in_report.btn_1;
+  in_report.btn_2;
+  
+  in_report.xor_day = day ^ in_report.btn_1;
+  in_report.wheel = 0;        //nico encoder_val;
+  in_report.wheel_mode = 0;   //nico rotary_pos;
+    
+  size_t sent = Vendor.write(const_cast<uint8_t*>(&in_report.btn_1), sizeof(in_report));
+  if (sent == sizeof(in_report)){
+    Serial.printf( "Vendor write succeeded(%u)\n", sent);
+  }else{
+    Serial.printf( "Vendor write failled req(%u) != sent(%u)\n", sizeof(in_report), sent);
+    //leds[0] = CRGB::Red;
+    //FastLED.show(); 
+  }
+}
+

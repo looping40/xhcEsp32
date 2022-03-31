@@ -7,6 +7,6 @@
 
 void xhc_recv( uint8_t *data );
 
-
+void xhc_send();
 
 #endif
