@@ -17,19 +17,17 @@ Button btBleu(16);
 Button btJaune(15); 
 Button btVert(14);
     
-Button btPad1(18);
-Button btPad2(5);//!
-Button btPad3(20);
-Button btPad4(19);
+Button btPad1(1);
+Button btPad2(2);
+Button btPad3(3);
+Button btPad4(4);
 
-Button btEncLeft(6);
-Button btEncRight(7);
+Button btEncLeft(18);
+Button btEncRight(19);
 
-/*
-//Todo:
-Encoder wheel(2,3);
-Encoder encLeft(4,5);
-Encoder encRight(8,9);*/
+Encoder encWheel(5,6);
+Encoder encLeft(7,8);
+Encoder encRight(9,10);
 
 config cfg;
 
@@ -45,3 +43,5 @@ volatile uint8_t day = 0;
 int g_render_lcd = 0;
 
 USBHIDXHC04ESP32 Vendor(5);
+
+

@@ -1,14 +1,17 @@
 #include <Arduino.h>
-#include <stdarg.h>
+//#include <stdarg.h>
 
+#include "log.h"
 #include "screens.h"
 #include "globals.h"
+#include "pendant.h"
 
 #define printDbg
+#define DBG_FSM
 
 void sendToScreen(String msg){
-   Serial1.print(msg);
-   Serial1.write( 0xFF); Serial1.write( 0xFF); Serial1.write( 0xFF);
+  Serial1.print(msg + char(0xFF) + char(0xFF) + char(0xFF));
+   //Serial1.write( 0xFF); Serial1.write( 0xFF); Serial1.write( 0xFF);
 }
 
 State_init state_init;
@@ -38,10 +41,10 @@ void fsm_task(){
 //*********************************** Init **************************//
 void State_init::on_enter(){
   Serial.begin(115200); 
-  Serial1.begin(9600); 
+  Serial1.begin(9600, SERIAL_8N1, RXD2, TXD2); 
   
-  #ifdef printDbg
-  Serial.println ("state_init...");
+  #ifdef DBG_FSM
+  appendLog("state_init...\n");
   #endif 
 
   fsm.add_transition(&state_init, &state_main,
@@ -99,61 +102,74 @@ void State_init::on_enter(){
   sendToScreen("bauds=115200");
   Serial1.flush();
   Serial1.end();
-  Serial1.begin(115200); 
+  Serial1.begin(115200, SERIAL_8N1, RXD2, TXD2); 
   delay(2000);
 
   fsm.run_machine(); 
 
   fsm_cde.set( CDE_MAIN );
 
-  #ifdef printDbg
-  Serial.println ("fsm int done.");
+  #ifdef DBG_FSM
+  appendLog ("fsm int done.\n");
   #endif 
 }
 
 
 //*********************************** Main **************************//
 void State_main::on_enter(){
-  #ifdef printDbg
-  Serial.println ("page main");
+  #ifdef DBG_FSM
+  appendLog("page main\n");
   #endif 
   sendToScreen ("page 0");
-  sendToScreen ("p0.pic=" + String((cfg.curAxis >> 2) + 9));   
+  sendToScreen ("p0.pic=" + pendant.getCurAxisCode() + 9);   
   sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
+  
+  in_report.wheel_mode = cfg.curAxis;
+  in_report.wheel = deltaWheel;
 }
 
-void  State_main::on_state(){
+void State_main::on_state(){
+  in_report.btn_1 = 0;
   if(deltaEncLeft){
-    cfg.curAxis += deltaEncLeft;
+    /*cfg.curAxis += deltaEncLeft;
     if(cfg.curAxis < 0){
       cfg.curAxis = 0;  
     }else if (cfg.curAxis > 12){
       cfg.curAxis = 12;
-    }
-    sendToScreen ("p0.pic=" + String((cfg.curAxis >> 2) + 9));    
-  }
+    }*/
+    pendant.setAxisEncoder(deltaEncLeft);
+    in_report.wheel_mode = pendant.getCurAxisCode();
+    //sendToScreen ("p0.pic=" + pendant.getCurAxisCode() + 9);
+    updateScreenAxis(pendant.getCurAxisIdx());
+  }   
 
   if(deltaEncRight){
-    cfg.curStepSize += deltaEncRight;
+    /*cfg.curStepSize += deltaEncRight;
     if(cfg.curStepSize < 0){
       cfg.curStepSize = 0;  
     }else if (cfg.curStepSize > 24){
       cfg.curStepSize = 24;
-    }
-    sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14));    
+    }*/
+    pendant.setStepEncoder(deltaEncRight);
+    if (pendant.getCurStepIdx() < output_report.step_mul)
+      in_report.btn_1 = KBD_STEPSIZE_UP;
+    else if (pendant.getCurStepIdx() > output_report.step_mul)
+      in_report.btn_1 = KBD_STEPSIZE_DWN;
+    //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
+    updateScreenStepSize(pendant.getCurStepIdx());   
   }  
 
   if (btBleu.pressed()){
-    Serial.println("requesting OVERRIDE_FEED");
+    appendLog("requesting OVERRIDE_FEED\n");
     fsm_cde.set(CDE_OVERRIDE_FEED);
   } else if (btJaune.pressed()){
-    Serial.println("requesting OVERRIDE_SPINDLE");
+    appendLog("requesting OVERRIDE_SPINDLE\n");
     fsm_cde.set(CDE_OVERRIDE_SPINDLE);
   } else if (btPad1.pressed()){
-    Serial.println("requesting HOME_AXIS");
+    appendLog("requesting HOME_AXIS\n");
     fsm_cde.set(CDE_HOME_AXIS);
   } else if (btPad2.pressed()){
-    Serial.println("requesting TOUCHOFF_AXIS");        
+    appendLog("requesting TOUCHOFF_AXIS\n");        
     if ((cfg.curAxis >> 2) > 0){
       fsm_cde.set(CDE_TOUCHOFF_AXIS);
     }else{
@@ -161,27 +177,40 @@ void  State_main::on_state(){
       sendToScreen("vis t12,1");
       sendToScreen("ti0.en=1");
     }
+  } else if (btPad3.pressed()){
+    appendLog("Pressing button KBD_START_PAUSE\n");
+    in_report.btn_1 = KBD_START_PAUSE;
+    g_render_lcd = 1;
+  } else if (btPad4.pressed()){
+    appendLog("Pressing button KBD_HOME\n");
+    in_report.btn_1 = KBD_HOME;
+    g_render_lcd = 1;
   }
 }
 
 
 //*********************************** Override feed **************************//
 void State_override_feed::on_enter(){
-  isBtReady[en_Bleu] = false;
-  #ifdef printDbg
-  Serial.println ("page OVERRIDE_FEED");
+  //isBtReady[en_Bleu] = false;
+  #ifdef DBG_FSM
+  appendLog("page OVERRIDE_FEED\n");
   #endif
   sendToScreen ("page 1");
   int val = cfg.feedOvr/4.8;
   sendToScreen ("j0.val=" + String(val));
   sendToScreen("n0.val=" + String(cfg.feedOvr>>2));
+
+  in_report.wheel_mode = wheel_mode::ADJ_FEED;
+  in_report.btn_1 = 0x18;
+  //in_report.wheel = cfg.feedOvr>>2;
+  //Serial.printf("feedOvr: %d\n", cfg.feedOvr>>2);
 }
 
 void State_override_feed::on_state(){
+  in_report.wheel = 0;
   if (deltaWheel) {
-    #ifdef printDbg
-    Serial.print("feedOvr:");
-    #endif
+    in_report.wheel = deltaWheel;
+
     cfg.feedOvr += deltaWheel;
 
     if (cfg.feedOvr <0 ){
@@ -190,19 +219,19 @@ void State_override_feed::on_state(){
       cfg.feedOvr = 480;
     }
     #ifdef printDbg
-    Serial.println(cfg.feedOvr>>2);
+    appendLog("feedOvr: %d\n", deltaWheel);
     #endif
     int val = cfg.feedOvr/4.8;
     sendToScreen ("j0.val=" + String(val));
     sendToScreen ("n0.val=" + String(cfg.feedOvr>>2 ));   
   } 
   
-  if (btBleu.released()){      
-    isBtReady[en_Bleu] = true;
+  if (btBleu.released()){
+    //isBtReady[en_Bleu] = true;
     //Serial.println("ready");
   }
 
-  if( isBtReady[en_Vert] ){
+  //if( isBtReady[en_Vert] ){
     if (btVert.pressed()){
       //res = bt_Ok;
       fsm_cde.set(CDE_MAIN); 
@@ -212,26 +241,30 @@ void State_override_feed::on_state(){
       //res = bt_Cancel;
       fsm_cde.set(CDE_MAIN); 
     }
-  }
+  //}
 }
 
 
 //*********************************** Override spindle **************************//
 void State_override_spindle::on_enter(){
-  isBtReady[en_Jaune] = false;
-  #ifdef printDbg
-  Serial.println ("page OVERRIDE SPINDLE");
+  //isBtReady[en_Jaune] = false;
+  #ifdef DBG_FSM
+  appendLog("page OVERRIDE SPINDLE\n");
   #endif
   sendToScreen ("page 2");
   sendToScreen ("j0.val=" + String(cfg.spindleOvr>>2));
-  sendToScreen ("n0.val=" + String(cfg.spindleOvr>>2));   
+  sendToScreen ("n0.val=" + String(cfg.spindleOvr>>2));  
+
+  in_report.wheel_mode = wheel_mode::ADJ_SPINDLE;
+  //in_report.wheel = cfg.spindleOvr>>2; 
+  //Serial.printf("spindleOvr: %d\n", cfg.spindleOvr>>2);
 }
 
 void State_override_spindle::on_state(){
+  in_report.wheel = 0;
   if (deltaWheel) {
-    #ifdef printDbg
-    Serial.print("spindleOvr:");
-    #endif
+    in_report.wheel = deltaWheel;
+
     cfg.spindleOvr += deltaWheel;
 
     if (cfg.spindleOvr <0 ){
@@ -240,7 +273,7 @@ void State_override_spindle::on_state(){
       cfg.spindleOvr = 400;
     }
     #ifdef printDbg
-    Serial.println(cfg.spindleOvr>>2);
+    appendLog("spindleOvr: %d\n", deltaWheel);
     #endif
     
     sendToScreen ("j0.val=" + String(cfg.spindleOvr>>2));
@@ -248,11 +281,11 @@ void State_override_spindle::on_state(){
   }   
 
   if (btJaune.released()){
-    isBtReady[en_Jaune] = true;
+    //isBtReady[en_Jaune] = true;
     //Serial.println("ready");
   }
 
-  if(isBtReady[en_Vert]){ 
+  //if(isBtReady[en_Vert]){ 
     if (btVert.pressed()){
       //res = bt_Ok;
       fsm_cde.set(CDE_MAIN); 
@@ -262,15 +295,15 @@ void State_override_spindle::on_state(){
       //res = bt_Cancel;
       fsm_cde.set(CDE_MAIN); 
     }
-  }  
+  //}  
 }
 
 
 //*********************************** Home_axis **************************//
 void State_home_axis::on_enter(){
-  isBtReady[en_Pad1] = true; 
-  #ifdef printDbg
-  Serial.println ("page HOME AXIS");
+  //isBtReady[en_Pad1] = true; 
+  #ifdef DBG_FSM
+  appendLog("page HOME AXIS\n");
   #endif
   sendToScreen ("page 4");  
 }
@@ -327,8 +360,8 @@ void State_home_axis::on_state(){
 //*********************************** TouchOff_axis **************************//
 void State_touchOff_axis::on_enter(){
   isBtReady[en_Pad2] = true;
-  #ifdef printDbg
-  Serial.println ("page TOUCH OFF AXIS");
+  #ifdef DBG_FSM
+  appendLog("page TOUCH OFF AXIS\n");
   #endif
   sendToScreen ("page 3");
   sendToScreen ("p0.pic=" + String((cfg.curAxis >> 2) + 9));  
@@ -439,17 +472,6 @@ void State_touchOff_axis::on_state(){
     }
 }
 
-void appendLog(const char *format, ...){
-  //return;
-
-  char buff[128];
-  va_list args;
-  va_start (args, format);
-  vsnprintf(buff, sizeof(buff), format, args);
-  va_end (args);
-  buff[sizeof(buff) / sizeof(buff[0])-1]='\0';
-  Serial.print(buff);
-}
 
 //*********************************** Cde_fsm **************************//
 cde_fsm Cde_fsm::get(){
@@ -462,8 +484,38 @@ cde_fsm Cde_fsm::get(){
   }
 }
 
+
 void Cde_fsm::set(cde_fsm cde){
   setIdx = (setIdx + 1) % NO_CDE;
   cdes[setIdx] = cde;
   //appendLog("set cde[%u]=%u\n", setIdx, cdes[setIdx]);
+}
+
+
+//*********************************** Misc ***************************//
+void xhc2string( uint16_t iint, uint16_t ifrac, char *o ){  
+  char sign = ' ';
+  if(ifrac && 0x8000)
+    sign = '-';
+
+  sprintf(o, "%c%.3u.%.4u", sign, iint, (ifrac && ~0x8000));
+}
+
+
+void update_screen(){
+
+}
+
+
+void updateScreenAxis(uint8_t idxAxis){
+  char buff[15]= {0};
+  sprintf(buff, "p0.pic=%.2u\0xFF\0xFF\0xFF" + (idxAxis + 9));
+  Serial1.write(buff, strlen(buff));
+}
+
+
+void updateScreenStepSize(uint8_t idxStepSize){
+  char buff[15]= {0};
+  sprintf(buff, "p1.pic=%.2u\0xFF\0xFF\0xFF" + (idxStepSize + 14));
+  Serial1.write(buff, strlen(buff));
 }

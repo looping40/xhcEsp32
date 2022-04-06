@@ -1,5 +1,4 @@
-#ifndef screens_h
-#define screens_h
+#pragma once
 
 #include <Arduino.h>
 #include "Fsm.h"
@@ -12,6 +11,32 @@
 #define GOTO_TOUCHOFF_AXIS 4*/
 
 enum cde_fsm {CDE_MAIN, CDE_OVERRIDE_FEED, CDE_OVERRIDE_SPINDLE, CDE_HOME_AXIS, CDE_TOUCHOFF_AXIS, NO_CDE };
+
+
+enum wheel_mode {
+  STATE_OFF   = 0x00,  // off state
+  X_DIR       = 0x11,  // X direction for hand-wheel
+  Y_DIR       = 0x12,  // Y direction for hand-wheel
+  Z_DIR       = 0x13,  // Z direction for hand-wheel
+  ADJ_SPINDLE = 0x15,  // adjust Spindle speed
+  ADJ_FEED    = 0x14,  // adjust Feedrate speed
+  A_DIR       = 0x18,  // A direction for hand-wheel ( used X axis )
+};
+
+#ifdef toto
+static const uint8_t kbd_key_codes[] = { 
+  /* reset, stop, m1, m2 */
+  0x17, 0x16,   0x0A,   0x0B,
+  /*GoZero, s/p, rewind, Probe-Z */
+  0x01, 0x02,   0x03,   0x04, 
+  /* Spind, =1/2, =0, Safe-Z */
+  0x0C, 0x06,   0x07,   0x08, 
+  /* Home, Step+, MPG mode, M3 */ 
+  0x09, 0x0E,   0x0D,   0x05,
+  /* not used */
+  0x00, 0x00,   0x00,   0x00,
+};
+#endif
 
 void fsm_init();
 void fsm_task();
@@ -82,5 +107,17 @@ public:
 };
 
 
+void xhc2string( uint16_t iint, uint16_t ifrac, char *o );
 
-#endif
+void update_screen();
+
+
+/*PageMain::axis;
+PageMain::stepSize;
+PageMain::X;
+PageMain::Y;
+PageMain::Z;
+PageMain::A;*/
+
+void updateScreenAxis(uint8_t idxAxis);
+void updateScreenStepSize(uint8_t idxStepSize);

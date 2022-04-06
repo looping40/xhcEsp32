@@ -1,5 +1,6 @@
 #include "usb_func.h"
 #include "globals.h"
+#include "log.h"
 
 
 /* recive state machine */
@@ -19,38 +20,28 @@ void xhc_recv( uint8_t *data ){
   if( !magic_found )
     return;
 
-  //Serial.println("Magic found");
-  
   if( (offset+CHUNK_SIZE) > TMP_BUFF_SIZE )
     return;
 
-  memcpy(  &tmp_buff[offset], data, CHUNK_SIZE );
+  memcpy( &tmp_buff[offset], data, CHUNK_SIZE );
   offset+=CHUNK_SIZE;
   
-  //Serial.println("bloc appended");
-
   /* we recive all data ? */
   if( offset < sizeof(whb04_out_data) )
     return;
 
   magic_found = 0;
-  //Serial.println("out report complete");
   
   output_report = *((struct whb04_out_data*)tmp_buff);
   
   /* update XOR key */
   day = output_report.day;
+
   g_render_lcd = 1;
 }
 
 
-void xhc_send( ){
-  in_report.btn_1 = 0;
-  in_report.btn_2 = 0;
-  
-  in_report.wheel = 0;        //nico encoder_val;
-  in_report.wheel_mode = 0;   //nico rotary_pos;
-  
+void xhc_send( ){  
   in_report.xor_day = day ^ in_report.btn_1;  
     
   size_t sent = Vendor.write(const_cast<uint8_t*>(&in_report.btn_1), sizeof(in_report));
@@ -64,7 +55,7 @@ void xhc_send( ){
     }
     Serial.println();*/
   }else{
-    Serial.printf( "Vendor write failled req(%u) != sent(%u)\n", sizeof(in_report), sent);
+    appendLog( "Vendor write failled req(%u) != sent(%u)\n", sizeof(in_report), sent);
   }
 }
 

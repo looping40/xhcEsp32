@@ -203,7 +203,7 @@ uint16_t USBHIDXHC04ESP32::_onGetFeature(uint8_t report_id, uint8_t* buffer, uin
 }
 
 void USBHIDXHC04ESP32::_onSetFeature(uint8_t report_id, const uint8_t* buffer, uint16_t len){
-    log_d("USBHIDXHC04ESP32::_onSetFeature  report_id=%u\n", report_id); //nico
+    log_d("USBHIDXHC04ESP32::_onSetFeature  report_id=%u", report_id); //nico
     if(report_id != HID_REPORT_ID_VENDOR){ //nico
     //if(report_id != 4){       //nico
         log_d("Invalid report number");
@@ -253,9 +253,12 @@ size_t USBHIDXHC04ESP32::write(const uint8_t* buffer, size_t len){
         memcpy(hid_in + size_offset, data, will_send);
         // pad with zeroes
         memset(hid_in + size_offset + will_send, 0, max_send - will_send);
+        
         //if(!hid.SendReport(HID_REPORT_ID_VENDOR, hid_in, HID_VENDOR_REPORT_SIZE)){  //nico
         if(!hid.SendReport(0x04, hid_in, HID_VENDOR_REPORT_SIZE)){                //nico
             return len - to_send;
+        }else{
+            log_d("USBHIDXHC04ESP32::write OK");
         }
         to_send -= will_send;
         data += will_send;

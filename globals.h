@@ -30,6 +30,10 @@ extern Button btPad4;
 
 extern Button btEncLeft;
 extern Button btEncRight;
+
+extern Encoder encWheel;
+extern Encoder encLeft;
+extern Encoder encRight;
  
 #define NB_AXIS 3
 
@@ -60,8 +64,6 @@ enum en_button{
 extern bool is_ready;
 
 extern bool isBtReady[9];
-
-//extern uint8_t hidRcvData[60];
 
 
 struct __attribute__((packed)) whb04_out_data {
@@ -101,5 +103,8 @@ extern volatile uint8_t day;
 extern int g_render_lcd;
 
 extern USBHIDXHC04ESP32 Vendor;
+
+#define RXD2 13
+#define TXD2 17
 
 #endif

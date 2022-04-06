@@ -2,6 +2,7 @@
     "arduino.logLevel": "verbose",
     "arduino.defaultBaudRate": 250000,
     "files.associations": {
+        "*.h": "cpp",
         "*.tcc": "cpp",
         "new": "cpp",
         "array": "cpp",
@@ -12,6 +13,7 @@
         "istream": "cpp",
         "ostream": "cpp",
         "tuple": "cpp",
-        "type_traits": "cpp"
+        "type_traits": "cpp",
+        "string": "cpp"
     }
 }

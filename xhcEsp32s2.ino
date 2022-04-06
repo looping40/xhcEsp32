@@ -21,7 +21,9 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
         break;
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
+        //log_d("vendorEventCallback->");
         xhc_recv( const_cast<uint8_t*>(data->buffer) );
+        //log_d("vendorEventCallback<-");
         
         /*Serial.printf("HID VENDOR SET FEATURE: len:%u\n", data->len);
         for(uint16_t i=0; i<data->len; i++){
@@ -76,17 +78,26 @@ void setup() {
   USB.manufacturerName("Nicolas");
   USB.productName("Xhc04");
   USB.serialNumber("12345");
-  USB.usbPower(0x64);
+  //USB.usbPower(0x64);
   USB.begin();
 }
 
 
-void loop() {
+void loop() {  
+  long newWheel = encWheel.read();
+  deltaWheel = newWheel - oldWheelPos;
+  oldWheelPos = newWheel;  
   
-  if( g_render_lcd){
-    //Serial.println("Update screen is required");
+  long newEncLeft = encLeft.read();
+  deltaEncLeft = newEncLeft - oldEncLeft;
+  oldEncLeft = newEncLeft;
 
-    print_screen();
+  long newEncRight = encRight.read();
+  deltaEncRight = newEncRight - oldEncRight;
+  oldEncRight = newEncRight;
+
+  if( g_render_lcd){
+    //update_screen();
 
     xhc_send();
 
@@ -94,6 +105,4 @@ void loop() {
   }
 
   fsm_task();
-
-
 }

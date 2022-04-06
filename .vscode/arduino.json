@@ -1,6 +1,6 @@
 {
     "sketch": "xhcEsp32s2.ino",
-    "port": "COM24",
+    "port": "COM25",
     "board": "esp32:esp32:esp32s2",
     "configuration": "CDCOnBoot=default,MSCOnBoot=default,DFUOnBoot=default,UploadMode=default,PSRAM=disabled,PartitionScheme=huge_app,CPUFreq=240,FlashMode=qio,FlashFreq=80,FlashSize=4M,UploadSpeed=921600,DebugLevel=none",
     "output": "./Build",
