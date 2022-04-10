@@ -5,7 +5,7 @@
 
 #define WHBxx_MAGIC 0xFDFE 
 
-void xhc_recv( uint8_t *data );
+bool xhc_recv( uint8_t *data );
 
 void xhc_send();
 

@@ -21,8 +21,14 @@ State_override_spindle state_override_spindle;
 State_home_axis state_home_axis;
 State_touchOff_axis state_touchOff_axis;
 
-Fsm fsm(&state_init);
+Fsm_xhc04 fsm(&state_init);
 
+Fsm_xhc04::Fsm_xhc04(State* initial_state) : Fsm(initial_state){
+}
+
+void Fsm_xhc04::update_screen(){
+  ((State_xhc04*)getCurrentState())->update_screen();
+}
 
 Cde_fsm fsm_cde;
 
@@ -36,6 +42,8 @@ void fsm_task(){
   }
   
   fsm.run_machine();
+
+  fsm.update_screen();
 }
 
 //*********************************** Init **************************//
@@ -121,8 +129,6 @@ void State_main::on_enter(){
   appendLog("page main\n");
   #endif 
   sendToScreen ("page 0");
-  sendToScreen ("p0.pic=" + pendant.getCurAxisCode() + 9);   
-  sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
   
   in_report.wheel_mode = cfg.curAxis;
   in_report.wheel = deltaWheel;
@@ -180,11 +186,65 @@ void State_main::on_state(){
   } else if (btPad3.pressed()){
     appendLog("Pressing button KBD_START_PAUSE\n");
     in_report.btn_1 = KBD_START_PAUSE;
-    g_render_lcd = 1;
+    //g_render_lcd = 1;
   } else if (btPad4.pressed()){
     appendLog("Pressing button KBD_HOME\n");
     in_report.btn_1 = KBD_HOME;
-    g_render_lcd = 1;
+    //g_render_lcd = 1;
+  }
+}
+
+
+void State_main::update_screen(){
+  if (pendant.getCurAxisChanged()){
+    sendToScreen ("p0.pic=" + String(pendant.getCurAxisIdx() + 9));  
+  }
+
+  if (pendant.getCurStepChanged()){
+    sendToScreen ("p1.pic=" + String(pendant.getCurStepIdx() + 14));
+  }
+
+  //X pos workspace position
+  if (pendant.getAxisPosChanged(0)){
+    sendToScreen ("w0i.val=" + String(pendant.getAxisPos(0).p_int));
+    sendToScreen ("w0f.val=" + String(pendant.getAxisPos(0).p_frac));
+  }
+  //X pos machine position
+  if (pendant.getAxisPosChanged(3)){
+    sendToScreen ("m0i.val=" + String(pendant.getAxisPos(3).p_int));
+    sendToScreen ("m0f.val=" + String(pendant.getAxisPos(3).p_frac));
+  }
+
+    //Y pos workspace position
+  if (pendant.getAxisPosChanged(1)){
+    sendToScreen ("w1i.val=" + String(pendant.getAxisPos(1).p_int));
+    sendToScreen ("w1f.val=" + String(pendant.getAxisPos(1).p_frac));
+  }
+  //Y pos machine position
+  if (pendant.getAxisPosChanged(4)){
+    sendToScreen ("m1i.val=" + String(pendant.getAxisPos(4).p_int));
+    sendToScreen ("m1f.val=" + String(pendant.getAxisPos(4).p_frac));
+  }
+
+  //Z pos workspace position
+  if (pendant.getAxisPosChanged(2)){
+    sendToScreen ("w1i.val=" + String(pendant.getAxisPos(2).p_int));
+    sendToScreen ("w1f.val=" + String(pendant.getAxisPos(2).p_frac));
+  }
+  //Z pos machine position
+  if (pendant.getAxisPosChanged(5)){
+    sendToScreen ("m1i.val=" + String(pendant.getAxisPos(5).p_int));
+    sendToScreen ("m1f.val=" + String(pendant.getAxisPos(5).p_frac));
+  }
+
+  //Rpm
+  if (pendant.getRpmChanged()){
+    sendToScreen("rpm.val=" + String(pendant.getRpm()));
+  }
+
+  //Feed
+  if (pendant.getFeedChanged()){
+    sendToScreen("feed.val=" + String(pendant.getFeed()));
   }
 }
 
@@ -245,6 +305,14 @@ void State_override_feed::on_state(){
 }
 
 
+void State_override_feed::update_screen(){
+  if (pendant.getFeedOvrChanged()){
+    sendToScreen ("p0.pic=" + String(pendant.getCurAxisIdx() + 9));  
+  }
+}
+
+
+
 //*********************************** Override spindle **************************//
 void State_override_spindle::on_enter(){
   //isBtReady[en_Jaune] = false;
@@ -258,6 +326,7 @@ void State_override_spindle::on_enter(){
   in_report.wheel_mode = wheel_mode::ADJ_SPINDLE;
   //in_report.wheel = cfg.spindleOvr>>2; 
   //Serial.printf("spindleOvr: %d\n", cfg.spindleOvr>>2);
+  //update_screen = this->update_screen;
 }
 
 void State_override_spindle::on_state(){
@@ -324,8 +393,8 @@ void State_home_axis::on_state(){
     sendToScreen ("r" + String(cfg.home_axis >> 2) + ".val=1");
   }
 
-  if(btEncLeft.pressed() && isBtReady[en_EncLeft]){
-    isBtReady[en_EncLeft] = false; 
+  if(btEncLeft.pressed()){
+    //isBtReady[en_EncLeft] = false; 
     #ifdef printDbg
     Serial.println("Call home axis on " + String(cfg.home_axis >> 2));
     #endif
@@ -333,16 +402,16 @@ void State_home_axis::on_state(){
     //TODO:  **request homing
   }
 
-  if(btEncLeft.released() && !isBtReady[en_EncLeft]){
+  /*if(btEncLeft.released() && !isBtReady[en_EncLeft]){
      isBtReady[en_EncLeft] = true; 
   }
 
   if (btPad1.released()){
     isBtReady[en_Pad1] = true;
     //Serial.println("ready");
-  }
+  }*/
 
-  if(isBtReady[en_Pad1]){
+  //if(isBtReady[en_Pad1]){
     if (btPad1.pressed()){
       //res = bt_Cancel;
       fsm_cde.set(CDE_MAIN); 
@@ -353,13 +422,13 @@ void State_home_axis::on_state(){
       //TODO:
       fsm_cde.set(CDE_MAIN); 
     }
-  }  
+  //}  
 }
 
 
 //*********************************** TouchOff_axis **************************//
 void State_touchOff_axis::on_enter(){
-  isBtReady[en_Pad2] = true;
+  //isBtReady[en_Pad2] = true;
   #ifdef DBG_FSM
   appendLog("page TOUCH OFF AXIS\n");
   #endif
@@ -390,7 +459,7 @@ void State_touchOff_axis::on_enter(){
 
 void State_touchOff_axis::on_state(){
   int8_t detaCoord = 0;
-  if (btPad3.pressed()) {
+  /*if (btPad3.pressed()) {
     if( isBtReady[en_Pad3]){
       detaCoord = -1;
       isBtReady[en_Pad3] = false;
@@ -406,8 +475,16 @@ void State_touchOff_axis::on_state(){
     }
   }else{
     isBtReady[en_Pad4] = true;
+  }*/
+
+  if( btPad3.pressed()){
+      detaCoord = -1;
   }
-  
+
+  if( btPad4.pressed()){
+      detaCoord = 1;
+  }
+
   if(detaCoord){
     cfg.curCoordSys += detaCoord;
     if(cfg.curCoordSys < 0){
@@ -436,12 +513,11 @@ void State_touchOff_axis::on_state(){
       #ifdef printDbg
       Serial.print("Offset:");
       Serial.println(cfg.offset[(cfg.curAxis >> 2)-1] / 4);
-      #endif
-      
+      #endif      
   }
 
-  if(btEncLeft.pressed() && isBtReady[en_EncLeft]){
-    isBtReady[en_EncLeft] = false; 
+  if(btEncLeft.pressed()){
+    //isBtReady[en_EncLeft] = false; 
     #ifdef printDbg
     Serial.println("Call touchoff on " + String(cfg.home_axis >> 2) + " with " + String(cfg.offset[(cfg.curAxis >> 2)-1] / 4));
     #endif
@@ -449,16 +525,16 @@ void State_touchOff_axis::on_state(){
     //TODO:  **request touchoff for current axis
   }
 
-  if(btEncLeft.released() && !isBtReady[en_EncLeft]){
+  /*if(btEncLeft.released() && !isBtReady[en_EncLeft]){
      isBtReady[en_EncLeft] = true; 
   }
 
   if (btPad2.released()){
       isBtReady[en_Pad2] = true;
       //Serial.println("ready");
-    }
+    }*/
 
-    if(isBtReady[en_Pad2]){
+    //if(isBtReady[en_Pad2]){
       if (btPad2.pressed()){
         //res = bt_Cancel;
         fsm_cde.set(CDE_MAIN); 
@@ -469,7 +545,7 @@ void State_touchOff_axis::on_state(){
         //TODO:
         fsm_cde.set(CDE_MAIN); 
       }
-    }
+    //}
 }
 
 

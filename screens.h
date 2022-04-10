@@ -59,28 +59,45 @@ class Cde_fsm {
 
 extern long deltaWheel;
 
-void sendToScreen(String msg);
+//void sendToScreen(String msg);
 
-
-class State_init: public State{
+class Fsm_xhc04: public Fsm{
 public:
-    void on_enter();
+  Fsm_xhc04 (State* initial_state); 
+  void update_screen();
+};
+
+class State_xhc04: public State{
+public:
+  virtual void update_screen();
 };
 
 
-class State_main: public State{
+//void (State_xhc04::*update_screen)(f) const = NULL;
+
+
+class State_init: public State_xhc04{
+public:
+    void on_enter();
+    void update_screen(){};
+};
+
+
+class State_main: public State_xhc04{
 public:
     //State_main() : State(){};
     void on_enter();
     void on_state();
+    void update_screen();
 };
 
 
-class State_override_feed: public State{
+class State_override_feed: public State_xhc04{
 public:
-    State_override_feed() : State(){};
+    //State_override_feed() : State(){};
     void on_enter();
     void on_state();
+    void update_screen();
 };
 
 class State_override_spindle: public State{

@@ -3,7 +3,9 @@
 #include "screens.h"
 #include "globals.h"
 #include "usb_func.h"
+#include "pendant.h"
 
+static bool sendUsbPacket = false;
 
 static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data){
   //Serial.printf("INO vendorEventCallback %u\n", event_base);
@@ -22,7 +24,9 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
         //log_d("vendorEventCallback->");
-        xhc_recv( const_cast<uint8_t*>(data->buffer) );
+        if (xhc_recv( const_cast<uint8_t*>(data->buffer) ))
+          pendant.update();
+          sendUsbPacket = true;
         //log_d("vendorEventCallback<-");
         
         /*Serial.printf("HID VENDOR SET FEATURE: len:%u\n", data->len);
@@ -78,12 +82,12 @@ void setup() {
   USB.manufacturerName("Nicolas");
   USB.productName("Xhc04");
   USB.serialNumber("12345");
-  //USB.usbPower(0x64);
+  USB.usbPower(0x64);
   USB.begin();
 }
 
 
-void loop() {  
+void loop() {    
   long newWheel = encWheel.read();
   deltaWheel = newWheel - oldWheelPos;
   oldWheelPos = newWheel;  
@@ -96,12 +100,12 @@ void loop() {
   deltaEncRight = newEncRight - oldEncRight;
   oldEncRight = newEncRight;
 
-  if( g_render_lcd){
+  if( sendUsbPacket){
     //update_screen();
 
     xhc_send();
 
-    g_render_lcd = 0;
+    sendUsbPacket = 0;
   }
 
   fsm_task();

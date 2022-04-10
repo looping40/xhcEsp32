@@ -4,7 +4,7 @@
 
 
 /* recive state machine */
-void xhc_recv( uint8_t *data ){
+bool xhc_recv( uint8_t *data ){
 #define TMP_BUFF_SIZE   42
 #define CHUNK_SIZE      7
   static int offset = 0;
@@ -18,31 +18,33 @@ void xhc_recv( uint8_t *data ){
   }
   
   if( !magic_found )
-    return;
+    return false;
 
   if( (offset+CHUNK_SIZE) > TMP_BUFF_SIZE )
-    return;
+    return false;
 
   memcpy( &tmp_buff[offset], data, CHUNK_SIZE );
   offset+=CHUNK_SIZE;
   
   /* we recive all data ? */
   if( offset < sizeof(whb04_out_data) )
-    return;
+    return false;
 
   magic_found = 0;
   
   output_report = *((struct whb04_out_data*)tmp_buff);
   
   /* update XOR key */
-  day = output_report.day;
+  //day = output_report.day;
 
-  g_render_lcd = 1;
+  //g_render_lcd = 1;
+  return true;
 }
 
 
 void xhc_send( ){  
-  in_report.xor_day = day ^ in_report.btn_1;  
+  /* update XOR key */
+  in_report.xor_day = output_report.day ^ in_report.btn_1;  
     
   size_t sent = Vendor.write(const_cast<uint8_t*>(&in_report.btn_1), sizeof(in_report));
   if (sent == sizeof(in_report)){

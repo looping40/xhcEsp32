@@ -61,20 +61,20 @@ enum en_button{
   en_EncRight
 };
 
-extern bool is_ready;
+//extern bool is_ready;
 
-extern bool isBtReady[9];
-
+//extern bool isBtReady[9];
+typedef struct{
+  uint16_t p_int;
+  uint16_t p_frac;
+}pos_t;
 
 struct __attribute__((packed)) whb04_out_data {
 	/* header of our packet */
 	uint16_t magic; 
 	/* day of the month .. funny i know*/
 	uint8_t day;
-    struct {
-        uint16_t p_int;
-        uint16_t p_frac;
-    }pos[6];
+  pos_t pos[6];
 
 	/* speed */
 	uint16_t feedrate_ovr;
@@ -100,7 +100,7 @@ extern whb04_out_data output_report;
 extern whb0x_in_data in_report;
 
 extern volatile uint8_t day;
-extern int g_render_lcd;
+//extern int g_render_lcd;
 
 extern USBHIDXHC04ESP32 Vendor;
 
