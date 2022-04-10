@@ -80,16 +80,19 @@ uint8_t Pendant::getCurStepIdx() {
 }
 
 void Pendant::setStepEncoder(long delta){
-    curStepIdx += delta;
-    if(curStepIdx < 0){
-      curStepIdx = 0;  
-    }else if (curStepIdx > 24){
-      curStepIdx = 24;
+    if(delta){
+        curStepIdx += delta;
+        if(curStepIdx < 0){
+        curStepIdx = 0;  
+        }else if (curStepIdx > 24){
+        curStepIdx = 24;
+        }
+        stepChanged = true;
     }
 }
 
-void Pendant::update(){    
-    setPosAxis(&output_report.pos[0]);    
+void Pendant::update(){
+    setPosAxis(&output_report.pos[0]);
     setRpm(output_report.sspeed);
     setFeed(output_report.feedrate);
     setSpeedOvr(output_report.sspeed_ovr);

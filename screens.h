@@ -57,9 +57,7 @@ class Cde_fsm {
 #define MAX_CUR_STEP 24
 #define MAX_CUR_COORD 8
 
-extern long deltaWheel;
 
-//void sendToScreen(String msg);
 
 class Fsm_xhc04: public Fsm{
 public:
@@ -71,9 +69,6 @@ class State_xhc04: public State{
 public:
   virtual void update_screen();
 };
-
-
-//void (State_xhc04::*update_screen)(f) const = NULL;
 
 
 class State_init: public State_xhc04{
@@ -126,7 +121,6 @@ public:
 
 void xhc2string( uint16_t iint, uint16_t ifrac, char *o );
 
-void update_screen();
 
 
 /*PageMain::axis;
@@ -136,5 +130,3 @@ PageMain::Y;
 PageMain::Z;
 PageMain::A;*/
 
-void updateScreenAxis(uint8_t idxAxis);
-void updateScreenStepSize(uint8_t idxStepSize);

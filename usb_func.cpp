@@ -33,11 +33,7 @@ bool xhc_recv( uint8_t *data ){
   magic_found = 0;
   
   output_report = *((struct whb04_out_data*)tmp_buff);
-  
-  /* update XOR key */
-  //day = output_report.day;
 
-  //g_render_lcd = 1;
   return true;
 }
 

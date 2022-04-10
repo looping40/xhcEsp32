@@ -101,10 +101,7 @@ void loop() {
   oldEncRight = newEncRight;
 
   if( sendUsbPacket){
-    //update_screen();
-
     xhc_send();
-
     sendUsbPacket = 0;
   }
 

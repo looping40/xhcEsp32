@@ -129,41 +129,43 @@ void State_main::on_enter(){
   appendLog("page main\n");
   #endif 
   sendToScreen ("page 0");
-  
-  in_report.wheel_mode = cfg.curAxis;
-  in_report.wheel = deltaWheel;
 }
 
 void State_main::on_state(){
-  in_report.btn_1 = 0;
+  if( in_report.btn_1 ){  //if button1 was pressed then release it
+    in_report.btn_1 = 0;
+    appendLog("Releasing button1\n");
+    return;
+  }
+
+  if( in_report.btn_2 ){  //if button1 was pressed then release it
+    in_report.btn_2 = 0;
+    appendLog("Releasing button2\n");
+    return;
+  }
+  
   if(deltaEncLeft){
-    /*cfg.curAxis += deltaEncLeft;
-    if(cfg.curAxis < 0){
-      cfg.curAxis = 0;  
-    }else if (cfg.curAxis > 12){
-      cfg.curAxis = 12;
-    }*/
     pendant.setAxisEncoder(deltaEncLeft);
     in_report.wheel_mode = pendant.getCurAxisCode();
+    appendLog("wheelMode is now: %u\n", in_report.wheel_mode);
     //sendToScreen ("p0.pic=" + pendant.getCurAxisCode() + 9);
-    updateScreenAxis(pendant.getCurAxisIdx());
+    //updateScreenAxis(pendant.getCurAxisIdx());
   }   
 
   if(deltaEncRight){
-    /*cfg.curStepSize += deltaEncRight;
-    if(cfg.curStepSize < 0){
-      cfg.curStepSize = 0;  
-    }else if (cfg.curStepSize > 24){
-      cfg.curStepSize = 24;
-    }*/
     pendant.setStepEncoder(deltaEncRight);
-    if (pendant.getCurStepIdx() < output_report.step_mul)
+    if (pendant.getCurStepIdx() < output_report.step_mul){
       in_report.btn_1 = KBD_STEPSIZE_UP;
-    else if (pendant.getCurStepIdx() > output_report.step_mul)
+      appendLog("Pressing Step up button1\n");
+    } else if (pendant.getCurStepIdx() > output_report.step_mul){
       in_report.btn_1 = KBD_STEPSIZE_DWN;
+      appendLog("Pressing Step down button1\n");
+    }
     //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
-    updateScreenStepSize(pendant.getCurStepIdx());   
+    //updateScreenStepSize(pendant.getCurStepIdx());
   }  
+
+  in_report.wheel = deltaWheel >> 2;
 
   if (btBleu.pressed()){
     appendLog("requesting OVERRIDE_FEED\n");
@@ -175,8 +177,9 @@ void State_main::on_state(){
     appendLog("requesting HOME_AXIS\n");
     fsm_cde.set(CDE_HOME_AXIS);
   } else if (btPad2.pressed()){
-    appendLog("requesting TOUCHOFF_AXIS\n");        
-    if ((cfg.curAxis >> 2) > 0){
+    appendLog("requesting TOUCHOFF_AXIS\n");
+    //if ((cfg.curAxis >> 2) > 0){
+      if (pendant.getCurAxisIdx()){
       fsm_cde.set(CDE_TOUCHOFF_AXIS);
     }else{
       //Show message : select axis to zero
@@ -186,11 +189,9 @@ void State_main::on_state(){
   } else if (btPad3.pressed()){
     appendLog("Pressing button KBD_START_PAUSE\n");
     in_report.btn_1 = KBD_START_PAUSE;
-    //g_render_lcd = 1;
   } else if (btPad4.pressed()){
     appendLog("Pressing button KBD_HOME\n");
     in_report.btn_1 = KBD_HOME;
-    //g_render_lcd = 1;
   }
 }
 
@@ -303,7 +304,6 @@ void State_override_feed::on_state(){
     }
   //}
 }
-
 
 void State_override_feed::update_screen(){
   if (pendant.getFeedOvrChanged()){
@@ -568,30 +568,4 @@ void Cde_fsm::set(cde_fsm cde){
 }
 
 
-//*********************************** Misc ***************************//
-void xhc2string( uint16_t iint, uint16_t ifrac, char *o ){  
-  char sign = ' ';
-  if(ifrac && 0x8000)
-    sign = '-';
-
-  sprintf(o, "%c%.3u.%.4u", sign, iint, (ifrac && ~0x8000));
-}
-
-
-void update_screen(){
-
-}
-
-
-void updateScreenAxis(uint8_t idxAxis){
-  char buff[15]= {0};
-  sprintf(buff, "p0.pic=%.2u\0xFF\0xFF\0xFF" + (idxAxis + 9));
-  Serial1.write(buff, strlen(buff));
-}
-
-
-void updateScreenStepSize(uint8_t idxStepSize){
-  char buff[15]= {0};
-  sprintf(buff, "p1.pic=%.2u\0xFF\0xFF\0xFF" + (idxStepSize + 14));
-  Serial1.write(buff, strlen(buff));
-}
+/*********************************** Misc *****************************/
