@@ -73,6 +73,7 @@ public:
 
 class State_init: public State_xhc04{
 public:
+    //State_main() : State(){};
     void on_enter();
     void update_screen(){};
 };
@@ -95,11 +96,12 @@ public:
     void update_screen();
 };
 
-class State_override_spindle: public State{
+class State_override_spindle: public State_xhc04{
 public:
-    State_override_spindle() : State(){};
+    //State_override_spindle() : State(){};
     void on_enter();
     void on_state();
+    void update_screen();
 };
 
 

@@ -36,9 +36,9 @@ class Pendant {
   public:
     void setAxisEncoder( long newVal);
     void setAxis(axis_code newCode);
-    axis_code getCurAxisCode();
+    axis_code getAxisCode();
     uint8_t getCurAxisIdx();
-    bool getCurAxisChanged() {return axisChanged;};
+    bool getAxisChanged() {return axisChanged;};
 
     void setStepEncoder(long delta);
     uint8_t getCurStepIdx();

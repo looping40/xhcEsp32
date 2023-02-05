@@ -129,6 +129,9 @@ void State_main::on_enter(){
   appendLog("page main\n");
   #endif 
   sendToScreen ("page 0");
+
+  in_report.btn_1 = 0;
+  in_report.wheel_mode = pendant.getAxisCode();
 }
 
 void State_main::on_state(){
@@ -144,16 +147,16 @@ void State_main::on_state(){
     return;
   }
   
-  if(deltaEncLeft){
-    pendant.setAxisEncoder(deltaEncLeft);
-    in_report.wheel_mode = pendant.getCurAxisCode();
+  pendant.setAxisEncoder(deltaEncLeft);
+  if(pendant.getAxisChanged()){
+    in_report.wheel_mode = pendant.getAxisCode();
     appendLog("wheelMode is now: %u\n", in_report.wheel_mode);
     //sendToScreen ("p0.pic=" + pendant.getCurAxisCode() + 9);
     //updateScreenAxis(pendant.getCurAxisIdx());
   }   
 
-  if(deltaEncRight){
-    pendant.setStepEncoder(deltaEncRight);
+  pendant.setStepEncoder(deltaEncRight);
+  //if(pendant.getCurStepChanged()){  // ! Do not test if changed
     if (pendant.getCurStepIdx() < output_report.step_mul){
       in_report.btn_1 = KBD_STEPSIZE_UP;
       appendLog("Pressing Step up button1\n");
@@ -163,7 +166,7 @@ void State_main::on_state(){
     }
     //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
     //updateScreenStepSize(pendant.getCurStepIdx());
-  }  
+  //}  
 
   in_report.wheel = deltaWheel >> 2;
 
@@ -197,7 +200,7 @@ void State_main::on_state(){
 
 
 void State_main::update_screen(){
-  if (pendant.getCurAxisChanged()){
+  if (pendant.getAxisChanged()){
     sendToScreen ("p0.pic=" + String(pendant.getCurAxisIdx() + 9));  
   }
 
@@ -257,57 +260,36 @@ void State_override_feed::on_enter(){
   appendLog("page OVERRIDE_FEED\n");
   #endif
   sendToScreen ("page 1");
-  int val = cfg.feedOvr/4.8;
-  sendToScreen ("j0.val=" + String(val));
-  sendToScreen("n0.val=" + String(cfg.feedOvr>>2));
+  sendToScreen ("j0.val=" + String(pendant.getFeedOvr()));
+  sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
+  sendToScreen ("feed.val=" + String(pendant.getFeed()));
 
   in_report.wheel_mode = wheel_mode::ADJ_FEED;
-  in_report.btn_1 = 0x18;
-  //in_report.wheel = cfg.feedOvr>>2;
-  //Serial.printf("feedOvr: %d\n", cfg.feedOvr>>2);
 }
+
 
 void State_override_feed::on_state(){
-  in_report.wheel = 0;
-  if (deltaWheel) {
-    in_report.wheel = deltaWheel;
+  in_report.wheel = deltaWheel;
 
-    cfg.feedOvr += deltaWheel;
+  #ifdef printDbg
+  appendLog("feedOvr: %d\n", deltaWheel);
+  #endif
 
-    if (cfg.feedOvr <0 ){
-      cfg.feedOvr = 0;
-    }else if (cfg.feedOvr > 480){
-      cfg.feedOvr = 480;
-    }
-    #ifdef printDbg
-    appendLog("feedOvr: %d\n", deltaWheel);
-    #endif
-    int val = cfg.feedOvr/4.8;
-    sendToScreen ("j0.val=" + String(val));
-    sendToScreen ("n0.val=" + String(cfg.feedOvr>>2 ));   
-  } 
-  
-  if (btBleu.released()){
-    //isBtReady[en_Bleu] = true;
-    //Serial.println("ready");
+  if (btVert.pressed() or btBleu.pressed()){
+    //res = bt_Cancel;
+    fsm_cde.set(CDE_MAIN); 
   }
-
-  //if( isBtReady[en_Vert] ){
-    if (btVert.pressed()){
-      //res = bt_Ok;
-      fsm_cde.set(CDE_MAIN); 
-    }
-
-    if (btBleu.pressed()){
-      //res = bt_Cancel;
-      fsm_cde.set(CDE_MAIN); 
-    }
-  //}
 }
+
 
 void State_override_feed::update_screen(){
   if (pendant.getFeedOvrChanged()){
-    sendToScreen ("p0.pic=" + String(pendant.getCurAxisIdx() + 9));  
+    sendToScreen ("j0.val=" + String(pendant.getFeedOvr()));
+    sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));  
+  }
+
+  if(pendant.getFeedChanged()){    
+    sendToScreen ("feed.val=" + String(pendant.getFeed()));
   }
 }
 
@@ -320,18 +302,17 @@ void State_override_spindle::on_enter(){
   appendLog("page OVERRIDE SPINDLE\n");
   #endif
   sendToScreen ("page 2");
-  sendToScreen ("j0.val=" + String(cfg.spindleOvr>>2));
-  sendToScreen ("n0.val=" + String(cfg.spindleOvr>>2));  
-
+  sendToScreen ("j0.val=" + String(pendant.getSpeedOvr()));
+  sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));
+  sendToScreen ("rpm.val=" + String(pendant.getRpm()));
+  
   in_report.wheel_mode = wheel_mode::ADJ_SPINDLE;
-  //in_report.wheel = cfg.spindleOvr>>2; 
-  //Serial.printf("spindleOvr: %d\n", cfg.spindleOvr>>2);
-  //update_screen = this->update_screen;
 }
 
 void State_override_spindle::on_state(){
   in_report.wheel = 0;
   if (deltaWheel) {
+    pendant.setSpeedOvr(deltaWheel);
     in_report.wheel = deltaWheel;
 
     cfg.spindleOvr += deltaWheel;
@@ -341,12 +322,13 @@ void State_override_spindle::on_state(){
     }else if (cfg.spindleOvr > 400){
       cfg.spindleOvr = 400;
     }
+
     #ifdef printDbg
     appendLog("spindleOvr: %d\n", deltaWheel);
     #endif
     
-    sendToScreen ("j0.val=" + String(cfg.spindleOvr>>2));
-    sendToScreen ("n0.val=" + String(cfg.spindleOvr>>2));
+    //sendToScreen ("j0.val=" + String(cfg.spindleOvr>>2));
+    //sendToScreen ("n0.val=" + String(cfg.spindleOvr>>2));
   }   
 
   if (btJaune.released()){
@@ -365,6 +347,18 @@ void State_override_spindle::on_state(){
       fsm_cde.set(CDE_MAIN); 
     }
   //}  
+}
+
+
+void State_override_spindle::update_screen(){
+if (pendant.getSpeedOvrChanged()){
+    sendToScreen ("j0.val=" + String(pendant.getSpeedOvr()));
+    sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));  
+  }
+
+  if(pendant.getRpmChanged()){    
+    sendToScreen ("rpm.val=" + String(pendant.getRpm()));
+  }
 }
 
 

@@ -36,7 +36,7 @@ void Pendant::setAxis(axis_code newCode){
 }
 
 
-axis_code Pendant::getCurAxisCode(){
+axis_code Pendant::getAxisCode(){
     axis_code res;
     switch (curAxis >> 2){
         case 0:
