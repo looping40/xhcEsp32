@@ -1,5 +1,4 @@
 #include <Arduino.h>
-//#include <stdarg.h>
 
 #include "log.h"
 #include "screens.h"
@@ -26,8 +25,17 @@ Fsm_xhc04 fsm(&state_init);
 Fsm_xhc04::Fsm_xhc04(State* initial_state) : Fsm(initial_state){
 }
 
+void Fsm_xhc04::run_machine(){
+  Fsm::run_machine();
+  update_screen();
+}
+
 void Fsm_xhc04::update_screen(){
-  ((State_xhc04*)getCurrentState())->update_screen();
+  State* curr_state = getCurrentState();
+  if (curr_state != nullptr)
+    ((State_xhc04*)curr_state)->update_screen();
+  else
+    appendLog("update_screen failed: no state\n");
 }
 
 Cde_fsm fsm_cde;
@@ -42,8 +50,6 @@ void fsm_task(){
   }
   
   fsm.run_machine();
-
-  fsm.update_screen();
 }
 
 //*********************************** Init **************************//
@@ -351,7 +357,7 @@ void State_override_spindle::on_state(){
 
 
 void State_override_spindle::update_screen(){
-if (pendant.getSpeedOvrChanged()){
+  if (pendant.getSpeedOvrChanged()){
     sendToScreen ("j0.val=" + String(pendant.getSpeedOvr()));
     sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));  
   }
@@ -419,6 +425,11 @@ void State_home_axis::on_state(){
   //}  
 }
 
+void State_home_axis::update_screen(){
+  #ifdef DBG_FSM
+  //appendLog("- home_axis::update_screen\n");
+  #endif
+}
 
 //*********************************** TouchOff_axis **************************//
 void State_touchOff_axis::on_enter(){
@@ -542,7 +553,11 @@ void State_touchOff_axis::on_state(){
     //}
 }
 
-
+void State_touchOff_axis::update_screen(){
+  #ifdef DBG_FSM
+  //appendLog("- touchOff_axis::update_screen\n");
+  #endif 
+};
 //*********************************** Cde_fsm **************************//
 cde_fsm Cde_fsm::get(){
   if (getIdx == setIdx){

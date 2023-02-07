@@ -63,25 +63,23 @@ class Fsm_xhc04: public Fsm{
 public:
   Fsm_xhc04 (State* initial_state); 
   void update_screen();
+  void run_machine();
 };
 
 class State_xhc04: public State{
 public:
-  virtual void update_screen();
+  virtual void update_screen(){};
 };
 
 
 class State_init: public State_xhc04{
 public:
-    //State_main() : State(){};
     void on_enter();
-    void update_screen(){};
 };
 
 
 class State_main: public State_xhc04{
 public:
-    //State_main() : State(){};
     void on_enter();
     void on_state();
     void update_screen();
@@ -90,7 +88,6 @@ public:
 
 class State_override_feed: public State_xhc04{
 public:
-    //State_override_feed() : State(){};
     void on_enter();
     void on_state();
     void update_screen();
@@ -98,30 +95,29 @@ public:
 
 class State_override_spindle: public State_xhc04{
 public:
-    //State_override_spindle() : State(){};
     void on_enter();
     void on_state();
     void update_screen();
 };
 
 
-class State_home_axis: public State{
+class State_home_axis: public State_xhc04{
 public:
-    State_home_axis() : State(){};
     void on_enter();
     void on_state();
+    void update_screen();
 };
 
 
-class State_touchOff_axis: public State{
+class State_touchOff_axis: public State_xhc04{
 public:
-    State_touchOff_axis() : State(){};
     void on_enter();
     void on_state();
+    void update_screen();
 };
 
 
-void xhc2string( uint16_t iint, uint16_t ifrac, char *o );
+//void xhc2string( uint16_t iint, uint16_t ifrac, char *o );
 
 
 
