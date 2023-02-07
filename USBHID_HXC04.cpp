@@ -17,35 +17,36 @@
 
 #include "esp32-hal-log.h"
 #include "USBHID_HXC04.h"
-#include "arduino.h"
+#include "Arduino.h"
 
 ESP_EVENT_DEFINE_BASE(ARDUINO_USB_HID_HXC04_EVENTS);
 esp_err_t arduino_usb_event_post(esp_event_base_t event_base, int32_t event_id, void *event_data, size_t event_data_size, TickType_t ticks_to_wait);
 esp_err_t arduino_usb_event_handler_register_with(esp_event_base_t event_base, int32_t event_id, esp_event_handler_t event_handler, void *event_handler_arg);
 
-//6 0 FF    /* Usage Page (Vendor-Defined 1) */	
-//9 1       /* Usage (Vendor-Defined 1) */
-//A1 1      /* Collection (Application) */ 	
-//85 4      /* Report ID (4) */		
-//9 1       /* Usage (Vendor-Defined 1) */
-//15 0      /* Logical Minimum (0) */ 
-//26 FF 0   /* Logical Maximum (255) */ 
-//75 8      /* Report Size (8) */  
-//95 5      /* Report Count (5) */ 
-//81 2      /* Input (Data,Var,Abs,NWrp,Lin,Pref,NNul,Bit) */
-//192       /* End Collection */ 	
 
-//6 0 FF    /* Usage Page (Vendor-Defined 1) */ 	
-//9 1       /* Usage (Vendor-Defined 1) */ 	
-//A1 1      /* Collection (Application) */ 	
-//85 6      /* Report ID (6) */ 		
-//9 1       /* Usage (Vendor-Defined 1) */ 
-//15 0      /* Logical Minimum (0) */ 	
-//26 FF 0   /* Logical Maximum (255) */
-//75 8      /* Report Size (8) */ 	
-//95 7      /* Report Count (7) */ 	
-//B1 2      /* Feature (Data,Var,Rel,NWrp,Lin,Pref,NNul,NVol,Bit) */ 
-//192       /* End Collection */ 
+//    0x06,0x00,0xFF,   /* Usage Page (Vendor-Defined 1) */
+//    0x09,0x01,            /* Usage (Vendor-Defined 1) */
+//    0xA1,0x01,            /* Collection (Application) */
+//    0x85,0x04,            /* Report ID (4) */
+//    0x09,0x01,            /* Usage (Vendor-Defined 1) */
+//    0x15,0x00,            /* Logical Minimum (0) */
+//    0x26,0xFF,0x00,       /* Logical Maximum (255) */
+//    0x95,0x05,            /* Report Count (5) */
+//    0x75,0x08,            /* Report Size (8) */
+//    0x81,0x02,            /* Input (Data,Var,Abs,NWrp,Lin,Pref,NNul,Bit) */
+//    0xC0,                 /* End Collection */
+
+//    0x06,0x00,0xFF,   /* Usage Page (Vendor-Defined 1) */
+//    0x09,0x01,            /* Usage (Vendor-Defined 1) */
+//    0xA1,0x01,            /* Collection (Application) */
+//    0x85,0x06,            /* Report ID (6) */
+//    0x09,0x01,            /* Usage (Vendor-Defined 1) */
+//    0x15,0x00,            /* Logical Minimum (0) */
+//    0x26,0xFF,0x00,       /* Logical Maximum (255) */
+//    0x95,0x07,            /* Report Count (7) */
+//    0x75,0x08,            /* Report Size (8) */
+//    0xB1,0x06,            /* Feature (Data,Var,Rel,NWrp,Lin,Pref,NNul,NVol,Bit) */
+//    0xC0,                 /* End Collection */
 
 // HID Generic Input, Output & Feature
 // - 1st parameter is report size (mandatory)
@@ -76,28 +77,10 @@ esp_err_t arduino_usb_event_handler_register_with(esp_event_base_t event_base, i
       HID_LOGICAL_MAX_N  ( 0xff , 2                                ),\
       HID_REPORT_SIZE    ( 8                                       ),\
       HID_REPORT_COUNT   ( 7                                       ),\
-      HID_FEATURE        ( HID_DATA | HID_VARIABLE | HID_ABSOLUTE  ),\
+      HID_FEATURE        ( HID_DATA | HID_VARIABLE | HID_RELATIVE  ),\
     HID_COLLECTION_END \
 
 
-
-#ifdef toto
-#define TUD_HID_REPORT_DESC_GENERIC_IN_FEATURE(report_size) \
-    HID_USAGE_PAGE_N ( HID_USAGE_PAGE_VENDOR, 2   ),\
-    HID_USAGE        ( 0x01                       ),\
-    HID_COLLECTION   ( HID_COLLECTION_APPLICATION ),\
-      /* Report ID 4 */\
-      HID_REPORT_ID      ( 4 ) \
-      /* Input */ \
-      HID_USAGE          ( 0x01                                   ),\
-      HID_LOGICAL_MIN_N  ( 0x00 , 1                               ),\
-      HID_LOGICAL_MAX_N  ( 0xff , 2                               ),\
-      HID_REPORT_SIZE    ( 8                                      ),\
-      HID_REPORT_COUNT   ( report_size                                      ),\
-      HID_INPUT          ( HID_DATA | HID_VARIABLE | HID_ABSOLUTE ),\
-    HID_COLLECTION_END \
-
-#endif
 
 //#define TUD_HID_REPORT_DESC_GENERIC_IN_FEATURE_LEN 23
 #define TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE_LEN 46
@@ -129,18 +112,18 @@ uint16_t USBHIDXHC04ESP32::_onGetDescriptor(uint8_t* dst){
         //TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE(HID_VENDOR_REPORT_SIZE, HID_REPORT_ID(HID_REPORT_ID_VENDOR))  //nico
         TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE(HID_VENDOR_REPORT_SIZE)
     };
-    
+
     log_d("USBHIDXHC04ESP32::_onGetDescriptor ->");//nico
-    
+
     memcpy(dst, report_descriptor, sizeof(report_descriptor));
 
     //nico
     /*for(int i=0;i<sizeof(report_descriptor);i++)
         Serial.printf("%.2x ", dst[i]);
-    Serial.println("");*/    
-    
+    Serial.println("");*/
+
     log_d("USBHIDXHC04ESP32::_onGetDescriptor <-");
-    
+
     return sizeof(report_descriptor);
 }
 
@@ -253,7 +236,7 @@ size_t USBHIDXHC04ESP32::write(const uint8_t* buffer, size_t len){
         memcpy(hid_in + size_offset, data, will_send);
         // pad with zeroes
         memset(hid_in + size_offset + will_send, 0, max_send - will_send);
-        
+
         //if(!hid.SendReport(HID_REPORT_ID_VENDOR, hid_in, HID_VENDOR_REPORT_SIZE)){  //nico
         if(!hid.SendReport(0x04, hid_in, HID_VENDOR_REPORT_SIZE)){                //nico
             return len - to_send;

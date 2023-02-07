@@ -67,7 +67,8 @@ void print_screen(){
 }
 
 
-void setup() {  
+
+void setup() {
   Vendor.onEvent(vendorEventCallback);
   Vendor.begin();
 

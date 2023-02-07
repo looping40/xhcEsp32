@@ -172,7 +172,7 @@ void State_main::on_state(){
     }
     //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
     //updateScreenStepSize(pendant.getCurStepIdx());
-  //}  
+  //}
 
   in_report.wheel = deltaWheel >> 2;
 
@@ -186,14 +186,15 @@ void State_main::on_state(){
     appendLog("requesting HOME_AXIS\n");
     fsm_cde.set(CDE_HOME_AXIS);
   } else if (btPad2.pressed()){
-    appendLog("requesting TOUCHOFF_AXIS\n");
     //if ((cfg.curAxis >> 2) > 0){
       if (pendant.getCurAxisIdx()){
-      fsm_cde.set(CDE_TOUCHOFF_AXIS);
+        appendLog("requesting TOUCHOFF_AXIS\n");
+        fsm_cde.set(CDE_TOUCHOFF_AXIS);
     }else{
       //Show message : select axis to zero
       sendToScreen("vis t12,1");
       sendToScreen("ti0.en=1");
+      appendLog("Select axis for TOUCHOFF\n");
     }
   } else if (btPad3.pressed()){
     appendLog("Pressing button KBD_START_PAUSE\n");

@@ -85,7 +85,7 @@ struct __attribute__((packed)) whb04_out_data {
 } ;
 
 struct __attribute__((packed)) whb0x_in_data {
-	//uint8_t	id;    //nico
+	uint8_t	id;    //nico
 	uint8_t	btn_1;
 	uint8_t	btn_2;
 	uint8_t	wheel_mode;

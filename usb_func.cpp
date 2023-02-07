@@ -42,11 +42,11 @@ void xhc_send( ){
   /* update XOR key */
   in_report.xor_day = output_report.day ^ in_report.btn_1;  
     
-  size_t sent = Vendor.write(const_cast<uint8_t*>(&in_report.btn_1), sizeof(in_report));
+  size_t sent = Vendor.write((const uint8_t*)(&in_report), sizeof(in_report));
   if (sent == sizeof(in_report)){
     //Serial.printf( "Vendor write succeeded(%u)\n", sent);
     /*Serial.print("Buff:");
-    uint8_t *pInt = const_cast<uint8_t*>(&in_report.btn_1);
+    uint8_t *pInt = (uint8_t*)(&in_report);
     for (uint8_t i=0; i < sizeof(in_report); i++){
         Serial.printf( "%.2X ", *pInt);
         pInt++;

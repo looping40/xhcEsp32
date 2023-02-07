@@ -32,7 +32,7 @@ Encoder encRight(9,10);
 config cfg;
 
 struct whb04_out_data output_report = { 0 };
-struct whb0x_in_data in_report = { /*.id = 0x04*/ };
+struct whb0x_in_data in_report = { .id = 0x04 };
 
 USBHIDXHC04ESP32 Vendor(5);
 

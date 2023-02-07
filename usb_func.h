@@ -1,7 +1,7 @@
 #ifndef usb_func_h
 #define usb_func_h
 
-#include <arduino.h>
+#include <Arduino.h>
 
 #define WHBxx_MAGIC 0xFDFE 
 

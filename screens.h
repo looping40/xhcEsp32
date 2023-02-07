@@ -60,9 +60,10 @@ class Cde_fsm {
 
 
 class Fsm_xhc04: public Fsm{
+private:
+  void update_screen();
 public:
   Fsm_xhc04 (State* initial_state); 
-  void update_screen();
   void run_machine();
 };
 
@@ -115,9 +116,6 @@ public:
     void on_state();
     void update_screen();
 };
-
-
-//void xhc2string( uint16_t iint, uint16_t ifrac, char *o );
 
 
 
