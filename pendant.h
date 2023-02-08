@@ -67,9 +67,9 @@ class Pendant {
     void setSpeedOvr(uint16_t newSpeedOvr);
 
   private:
-    int8_t curAxis;         //value is << 2 , due to encoder steps 
+    int8_t curAxis = 0;         //value is << 2 , due to encoder steps 
     bool axisChanged = false;
-    int8_t curStepIdx;      //value is << 2 , due to encoder steps
+    int8_t curStepIdx = 0;      //value is << 2 , due to encoder steps
     bool stepChanged = false; 
 
     //union{

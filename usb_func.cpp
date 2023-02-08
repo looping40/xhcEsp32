@@ -2,6 +2,7 @@
 #include "globals.h"
 #include "log.h"
 
+//#define SHOW_HID_PACKET
 
 /* recive state machine */
 bool xhc_recv( uint8_t *data ){
@@ -32,7 +33,15 @@ bool xhc_recv( uint8_t *data ){
 
   magic_found = 0;
   
-  output_report = *((struct whb04_out_data*)tmp_buff);
+  //output_report = *((struct whb04_out_data*)tmp_buff);
+  memcpy( &output_report, &tmp_buff, sizeof(output_report));
+
+  #ifdef SHOW_HID_PACKET
+  appendLog("Receiving: ");
+  for(int i=0;i<sizeof(tmp_buff);i++)
+    appendLog("%.2x ", tmp_buff[i]);
+  appendLog("\n");
+  #endif
 
   return true;
 }
@@ -45,13 +54,15 @@ void xhc_send( ){
   size_t sent = Vendor.write((const uint8_t*)(&in_report), sizeof(in_report));
   if (sent == sizeof(in_report)){
     //Serial.printf( "Vendor write succeeded(%u)\n", sent);
-    /*Serial.print("Buff:");
+    #ifdef SHOW_HID_PACKET
+    appendLog("Sending: ");
     uint8_t *pInt = (uint8_t*)(&in_report);
     for (uint8_t i=0; i < sizeof(in_report); i++){
-        Serial.printf( "%.2X ", *pInt);
+        appendLog( "%.2X ", *pInt);
         pInt++;
-    }
-    Serial.println();*/
+    }    
+    appendLog("\n");
+    #endif
   }else{
     appendLog( "Vendor write failled req(%u) != sent(%u)\n", sizeof(in_report), sent);
   }

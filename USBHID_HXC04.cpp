@@ -11,13 +11,18 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+#include "Arduino.h"
 #include "USBHID.h"
 
 #if CONFIG_TINYUSB_HID_ENABLED
 
 #include "esp32-hal-log.h"
 #include "USBHID_HXC04.h"
-#include "Arduino.h"
+#include "log.h"
+
+#define MY_REPORTID_IN 4
+#define MY_REPORTID_OUT 6
+
 
 ESP_EVENT_DEFINE_BASE(ARDUINO_USB_HID_HXC04_EVENTS);
 esp_err_t arduino_usb_event_post(esp_event_base_t event_base, int32_t event_id, void *event_data, size_t event_data_size, TickType_t ticks_to_wait);
@@ -56,7 +61,7 @@ esp_err_t arduino_usb_event_handler_register_with(esp_event_base_t event_base, i
     HID_USAGE        ( 0x01                       ),\
     HID_COLLECTION   ( HID_COLLECTION_APPLICATION ),\
       /* Report ID 4 */\
-      HID_REPORT_ID      ( 4 ) \
+      HID_REPORT_ID      ( MY_REPORTID_IN ) \
       /* Input */ \
       HID_USAGE          ( 0x01                                   ),\
       HID_LOGICAL_MIN_N  ( 0x00 , 1                               ),\
@@ -70,7 +75,7 @@ esp_err_t arduino_usb_event_handler_register_with(esp_event_base_t event_base, i
     HID_USAGE        ( 0x01                       ),\
     HID_COLLECTION   ( HID_COLLECTION_APPLICATION ),\
       /* Report ID 6 */\
-      HID_REPORT_ID      ( 6 ) \
+      HID_REPORT_ID      ( MY_REPORTID_OUT ) \
       /* Feature */ \
       HID_USAGE          ( 0x01                                    ),\
       HID_LOGICAL_MIN_N  ( 0x00 , 1                                ),\
@@ -109,18 +114,12 @@ USBHIDXHC04ESP32::USBHIDXHC04ESP32(uint8_t report_size, bool prepend): hid(){
 
 uint16_t USBHIDXHC04ESP32::_onGetDescriptor(uint8_t* dst){
     uint8_t report_descriptor[] = {
-        //TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE(HID_VENDOR_REPORT_SIZE, HID_REPORT_ID(HID_REPORT_ID_VENDOR))  //nico
         TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE(HID_VENDOR_REPORT_SIZE)
     };
 
     log_d("USBHIDXHC04ESP32::_onGetDescriptor ->");//nico
 
     memcpy(dst, report_descriptor, sizeof(report_descriptor));
-
-    //nico
-    /*for(int i=0;i<sizeof(report_descriptor);i++)
-        Serial.printf("%.2x ", dst[i]);
-    Serial.println("");*/
 
     log_d("USBHIDXHC04ESP32::_onGetDescriptor <-");
 
@@ -172,8 +171,7 @@ void USBHIDXHC04ESP32::onEvent(arduino_usb_hid_vendor_event_t event, esp_event_h
 
 uint16_t USBHIDXHC04ESP32::_onGetFeature(uint8_t report_id, uint8_t* buffer, uint16_t len){
     log_d("USBHIDXHC04ESP32::_onGetFeature  %u\n", report_id); //nico
-    //if(report_id != HID_REPORT_ID_VENDOR){//nico
-    if(report_id != 4){//nico
+    if(report_id != MY_REPORTID_IN){
         log_d("Invalid report number");
         return 0;
     }
@@ -186,9 +184,8 @@ uint16_t USBHIDXHC04ESP32::_onGetFeature(uint8_t report_id, uint8_t* buffer, uin
 }
 
 void USBHIDXHC04ESP32::_onSetFeature(uint8_t report_id, const uint8_t* buffer, uint16_t len){
-    log_d("USBHIDXHC04ESP32::_onSetFeature  report_id=%u", report_id); //nico
+    //log_d("USBHIDXHC04ESP32::_onSetFeature  report_id=%u", report_id); //nico
     if(report_id != HID_REPORT_ID_VENDOR){ //nico
-    //if(report_id != 4){       //nico
         log_d("Invalid report number");
         return;
     }
@@ -219,7 +216,7 @@ void USBHIDXHC04ESP32::_onOutput(uint8_t report_id, const uint8_t* buffer, uint1
 }
 
 size_t USBHIDXHC04ESP32::write(const uint8_t* buffer, size_t len){
-    log_d("USBHIDXHC04ESP32::write len=%u", len); //nico
+    //log_d("USBHIDXHC04ESP32::write len=%u", len); //nico
     uint8_t hid_in[HID_VENDOR_REPORT_SIZE];
     const uint8_t * data = (const uint8_t *)buffer;
     uint8_t size_offset = prepend_size?1:0;
@@ -237,11 +234,10 @@ size_t USBHIDXHC04ESP32::write(const uint8_t* buffer, size_t len){
         // pad with zeroes
         memset(hid_in + size_offset + will_send, 0, max_send - will_send);
 
-        //if(!hid.SendReport(HID_REPORT_ID_VENDOR, hid_in, HID_VENDOR_REPORT_SIZE)){  //nico
-        if(!hid.SendReport(0x04, hid_in, HID_VENDOR_REPORT_SIZE)){                //nico
+        if(!hid.SendReport(MY_REPORTID_IN, hid_in, HID_VENDOR_REPORT_SIZE, 500)){
             return len - to_send;
         }else{
-            log_d("USBHIDXHC04ESP32::write OK");
+            //log_d("USBHIDXHC04ESP32::write OK");
         }
         to_send -= will_send;
         data += will_send;

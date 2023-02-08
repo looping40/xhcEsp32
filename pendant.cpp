@@ -83,9 +83,9 @@ void Pendant::setStepEncoder(long delta){
     if(delta){
         curStepIdx += delta;
         if(curStepIdx < 0){
-        curStepIdx = 0;  
+            curStepIdx = 0;
         }else if (curStepIdx > 24){
-        curStepIdx = 24;
+            curStepIdx = 24;
         }
         stepChanged = true;
     }

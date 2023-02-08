@@ -5,8 +5,8 @@
 #include "globals.h"
 #include "pendant.h"
 
-#define printDbg
-#define DBG_FSM
+//#define printDbg
+//#define DBG_FSM
 
 void sendToScreen(String msg){
   Serial1.print(msg + char(0xFF) + char(0xFF) + char(0xFF));
@@ -163,13 +163,23 @@ void State_main::on_state(){
 
   pendant.setStepEncoder(deltaEncRight);
   //if(pendant.getCurStepChanged()){  // ! Do not test if changed
+    /*appendLog("Processing: %u : ", sizeof(output_report));
+    uint8_t* ptr = (uint8_t*)&output_report;
+    for(int i=0;i<sizeof(output_report);i++){
+      appendLog("%.2x ", *ptr);
+      ptr++;
+    }
+    appendLog("\n");*/
+    /*nico
+    appendLog("getCurStepIdx()=%u output_report.step_mul=%u\n", pendant.getCurStepIdx(), output_report.step_mul);
+
     if (pendant.getCurStepIdx() < output_report.step_mul){
       in_report.btn_1 = KBD_STEPSIZE_UP;
       appendLog("Pressing Step up button1\n");
     } else if (pendant.getCurStepIdx() > output_report.step_mul){
       in_report.btn_1 = KBD_STEPSIZE_DWN;
       appendLog("Pressing Step down button1\n");
-    }
+    }*/
     //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
     //updateScreenStepSize(pendant.getCurStepIdx());
   //}

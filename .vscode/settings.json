@@ -14,6 +14,11 @@
         "ostream": "cpp",
         "tuple": "cpp",
         "type_traits": "cpp",
-        "string": "cpp"
+        "string": "cpp",
+        "exception": "cpp",
+        "fstream": "cpp",
+        "iosfwd": "cpp",
+        "sstream": "cpp",
+        "streambuf": "cpp"
     }
 }

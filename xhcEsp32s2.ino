@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "usb_func.h"
 #include "pendant.h"
+#include "log.h"
 
 static bool sendUsbPacket = false;
 
@@ -15,25 +16,20 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
     switch (event_id){
       case ARDUINO_USB_HID_VENDOR_GET_FEATURE_EVENT:
         //ca fonctionne ici "Get report 4"
-        Serial.printf("HID VENDOR GET FEATURE: len:%u\n", data->len);
-        for (int i=0;i < data->len;i++){
+        //Serial.printf("HID VENDOR GET FEATURE: len:%u\n", data->len);
+        /*for (int i=0;i < data->len;i++){
           Serial.printf("0x%.2x ", data->buffer[i]);
         }
-        Serial.println();
+        Serial.println();*/
         break;
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
         //log_d("vendorEventCallback->");
-        if (xhc_recv( const_cast<uint8_t*>(data->buffer) ))
+        if (xhc_recv( (uint8_t *)(data->buffer) )){
           pendant.update();
           sendUsbPacket = true;
-        //log_d("vendorEventCallback<-");
-        
-        /*Serial.printf("HID VENDOR SET FEATURE: len:%u\n", data->len);
-        for(uint16_t i=0; i<data->len; i++){
-          Serial.printf("0x%.2X ",data->buffer[i]);
+          //log_d("vendorEventCallback<-");
         }
-        Serial.println();*/
         break;
 
       case ARDUINO_USB_HID_VENDOR_OUTPUT_EVENT:
