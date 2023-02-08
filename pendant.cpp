@@ -101,17 +101,17 @@ void Pendant::update(){
 
 
 void Pendant::setPosAxis(pos_t *newPos){
-    static uint16_t tmp_int;
-    static uint16_t tmp_frac;
+    static int16_t tmp_int;
+    static int16_t tmp_frac;
 
     for (uint8_t idxAxis=0; idxAxis<6; idxAxis++){
-        int8_t isNegative = newPos[idxAxis].p_frac & 0x8000;
+        int8_t isNegative = (newPos[idxAxis].p_frac & 0x8000) != 0;
         if (isNegative){
+            tmp_int = -newPos[idxAxis].p_int;
             tmp_frac = newPos[idxAxis].p_frac & 0x7FFF;
-            tmp_int = -newPos[idxAxis].p_int;
         } else {
+            tmp_int = newPos[idxAxis].p_int;
             tmp_frac = newPos[idxAxis].p_frac;
-            tmp_int = -newPos[idxAxis].p_int;
         }
 
         posAxisChanged[idxAxis] = (curPosAxis[idxAxis].p_int != tmp_int ) ||

@@ -46,20 +46,18 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 }
 
 void print_screen(){
-  Serial.printf( "magic:%.2X\n", output_report.magic);
-  Serial.printf( "day:%u\n", output_report.day);
-  Serial.printf( "feedrate_ovr:%u\n", output_report.feedrate_ovr );
-  Serial.printf( "sspeed_ovr: %u\n", output_report.sspeed_ovr );  
-  Serial.printf( "feedrate: %u\n", output_report.feedrate );
-  Serial.printf( "sspeed: %u\n", output_report.sspeed );
-  Serial.printf( "step_mul: %u\n", output_report.step_mul );
-  Serial.printf( "state: %u\n", output_report.state );
-
-  for (uint8_t i=0; i < 6; i++){
-    Serial.printf("pos[%u]: %u.%u\n", i, output_report.pos[i].p_int, output_report.pos[i].p_frac);
+  appendLog("\nwhb04_out_data\n");
+  appendLog("magic:0x%Lx\n", output_report.magic);
+  appendLog("day:%u\n", output_report.day);
+  for(uint8_t i=0;i<6;i++){
+    appendLog("pos[%u]:%ld,%ld\n", i, pendant.getAxisPos(i).p_int, pendant.getAxisPos(i).p_frac); 
   }
-
-  Serial.println();
+  appendLog("feedrate_ovr:%lu\n",  output_report.feedrate_ovr);
+  appendLog("sspeed_ovr:%lu\n",  output_report.sspeed_ovr);
+  appendLog("feedrate:%lu\n",  output_report.feedrate);
+  appendLog("sspeed:%lu\n",  output_report.sspeed);
+  appendLog("step_mul:%u\n",  output_report.step_mul);
+  appendLog("state:%u\n",  output_report.state);
 }
 
 
@@ -83,12 +81,13 @@ void setup() {
   USB.begin();
 }
 
+char receivedChar;
 
-void loop() {    
+void loop() {
   long newWheel = encWheel.read();
   deltaWheel = newWheel - oldWheelPos;
-  oldWheelPos = newWheel;  
-  
+  oldWheelPos = newWheel;
+
   long newEncLeft = encLeft.read();
   deltaEncLeft = newEncLeft - oldEncLeft;
   oldEncLeft = newEncLeft;
@@ -103,4 +102,12 @@ void loop() {
   }
 
   fsm_task();
+
+  if (Serial.available() > 0) {
+    receivedChar = Serial.read();
+    
+    if (receivedChar == '0'){
+      print_screen();
+    }
+  }
 }

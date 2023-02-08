@@ -28,8 +28,8 @@ enum axis_code {
 #define KBD_STEPSIZE_DWN 0x18
 
 typedef struct {
-  uint16_t p_int;
-  uint16_t p_frac;
+  int16_t p_int;
+  int16_t p_frac;
 }posAxis_t;
 
 class Pendant {  
