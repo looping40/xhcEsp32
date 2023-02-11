@@ -5,6 +5,7 @@
 #include <Button.h>
 #include <MultiEncoder.h>
 #include "USBHID_HXC04.h"
+#include "Report_buttons.h"
 
 
 extern String COORD_SYS[9];
@@ -27,6 +28,8 @@ extern Button btPad1;
 extern Button btPad2;
 extern Button btPad3;
 extern Button btPad4;
+
+extern Report_buttons report_btns;
 
 extern Button btEncLeft;
 extern Button btEncRight;
@@ -101,5 +104,8 @@ extern USBHIDXHC04ESP32 Vendor;
 
 #define RXD2 13
 #define TXD2 17
+
+#define MY_REPORTID_IN 0x04
+#define MY_REPORTID_OUT 0x06
 
 #endif

@@ -4,6 +4,7 @@
 #include "screens.h"
 #include "globals.h"
 #include "pendant.h"
+#include "Report_buttons.h"
 
 //#define printDbg
 //#define DBG_FSM
@@ -12,6 +13,7 @@ void sendToScreen(String msg){
   Serial1.print(msg + char(0xFF) + char(0xFF) + char(0xFF));
    //Serial1.write( 0xFF); Serial1.write( 0xFF); Serial1.write( 0xFF);
 }
+
 
 State_init state_init;
 State_main state_main;
@@ -141,7 +143,7 @@ void State_main::on_enter(){
 }
 
 void State_main::on_state(){
-  if( in_report.btn_1 ){  //if button1 was pressed then release it
+  /*if( in_report.btn_1 ){  //if button1 was pressed then release it
     in_report.btn_1 = 0;
     appendLog("Releasing button1\n");
     return;
@@ -151,7 +153,7 @@ void State_main::on_state(){
     in_report.btn_2 = 0;
     appendLog("Releasing button2\n");
     return;
-  }
+  }*/
   
   pendant.setAxisEncoder(deltaEncLeft);
   if(pendant.getAxisChanged()){
@@ -201,18 +203,34 @@ void State_main::on_state(){
         appendLog("requesting TOUCHOFF_AXIS\n");
         fsm_cde.set(CDE_TOUCHOFF_AXIS);
     }else{
-      //Show message : select axis to zero
+      //Show message : "select axis to zero"
       sendToScreen("vis t12,1");
       sendToScreen("ti0.en=1");
       appendLog("Select axis for TOUCHOFF\n");
     }
-  } else if (btPad3.pressed()){
-    appendLog("Pressing button KBD_START_PAUSE\n");
-    in_report.btn_1 = KBD_START_PAUSE;
-  } else if (btPad4.pressed()){
-    appendLog("Pressing button KBD_HOME\n");
-    in_report.btn_1 = KBD_HOME;
   }
+  
+  if (btPad3.pressed()){
+    appendLog("Pressing button KBD_START_PAUSE\n");
+    //in_report.btn_1 = KBD_START_PAUSE;
+    report_btns.press(KBD_START_PAUSE);
+  }
+  if (btPad3.released()){
+    appendLog("Releasing button KBD_START_PAUSE\n");
+    //in_report.btn_1 = KBD_START_PAUSE;
+    report_btns.release(KBD_START_PAUSE);
+  }  
+  
+  if (btPad4.pressed()){
+    appendLog("Pressing button KBD_HOME\n");
+    //in_report.btn_1 = KBD_HOME;
+    report_btns.press(KBD_HOME);
+  }
+  if (btPad4.released()){
+    appendLog("Releasing button KBD_HOME\n");
+    //in_report.btn_1 = KBD_START_PAUSE;
+    report_btns.release(KBD_HOME);
+  } 
 }
 
 

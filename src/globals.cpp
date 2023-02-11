@@ -25,6 +25,8 @@ Button btPad4(4);
 Button btEncLeft(18);
 Button btEncRight(19);
 
+Report_buttons report_btns;
+
 Encoder encWheel(5,6);
 Encoder encLeft(7,8);
 Encoder encRight(9,10);
@@ -32,8 +34,8 @@ Encoder encRight(9,10);
 config cfg;
 
 struct whb04_out_data output_report = { 0 };
-struct whb0x_in_data in_report = { .id = 0x04 };
+struct whb0x_in_data in_report = { .id = MY_REPORTID_IN };
 
-USBHIDXHC04ESP32 Vendor(6);
+USBHIDXHC04ESP32 Vendor(sizeof(whb0x_in_data));
 
 

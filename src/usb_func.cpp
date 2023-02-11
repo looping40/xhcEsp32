@@ -48,7 +48,9 @@ bool xhc_recv( uint8_t *data ){
 
 void xhc_send( ){  
   /* update XOR key */
-  in_report.xor_day = output_report.day ^ in_report.btn_1;  
+  in_report.xor_day = output_report.day ^ in_report.btn_1;
+  in_report.btn_1 = report_btns.get()[0];
+  in_report.btn_2 = report_btns.get()[1];
     
   size_t sent = Vendor.write((const uint8_t*)(&in_report), sizeof(in_report));
   if (sent == sizeof(in_report)){
