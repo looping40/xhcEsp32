@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 #include <Button.h>
-#include <MultiEncoder.h>
+#include <Encoder.h>
 #include "USBHID_HXC04.h"
 #include "Report_buttons.h"
 

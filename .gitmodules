@@ -1,0 +1,9 @@
+[submodule "lib/arduino-fsm"]
+	path = lib/arduino-fsm
+	url = https://github.com/looping40/arduino-fsm.git
+[submodule "lib/Encoder"]
+	path = lib/Encoder
+	url = https://github.com/PaulStoffregen/Encoder.git
+[submodule "lib/Button"]
+	path = lib/Button
+	url = https://github.com/madleech/Button.git
