@@ -3,34 +3,41 @@
 
 
 Report_buttons::Report_buttons(){
-
 }
 
 
-bool Report_buttons::press(uint8_t keyCode){
-  for (uint8_t i=0; i<sizeof(buff); i++){
-    if (!buff[i]){
-      buff[i] = keyCode;
-      appendLog("Pressed[%u]@%u\n", keyCode, i);
+bool Report_buttons::press(T_ButtonCode key){
+  for (uint8_t i=0; i<NB_KEYS; i++){
+    if (!_keys[i].keyCode){
+      _keys[i].btn = key.btn;
+      _keys[i].keyCode = key.keyCode;
+      appendLog("Pressed[%u]@%u\n", key.keyCode, i);
       return true;
     }
   }
   return false;
 }
 
-
-bool Report_buttons::release(uint8_t keyCode){
-  for (uint8_t i=0; i<sizeof(buff); i++){
-    if (buff[i] == keyCode){
-      buff[i] = 0;
-      appendLog("Release[%u]@%u\n", keyCode, i);
+bool Report_buttons::release(T_ButtonCode* key){
+  for (uint8_t i=0; i<NB_KEYS; i++){
+    if (_keys[i].keyCode == key->keyCode){
+      _keys[i].btn = NULL;
+      _keys[i].keyCode = 0;
+      appendLog("Release[%u]@%u\n", key->keyCode, i);
       return true; 
     }
   }
   return false;
 }
 
+void Report_buttons::release_keys(){
+  for (uint8_t i=0; i<NB_KEYS; i++){
+    if ((_keys[i].btn)  && (_keys[i].btn->released())){
+      release(&_keys[i]);
+    }
+  }
+}
 
-uint8_t* Report_buttons::get(){
-  return buff;
+T_ButtonCode* Report_buttons::get(){
+  return _keys;
 }

@@ -50,6 +50,8 @@ void fsm_task(){
     #endif
     fsm.trigger(cde);
   }
+
+  report_btns.release_keys();
   
   fsm.run_machine();
 }
@@ -198,10 +200,9 @@ void State_main::on_state(){
     appendLog("requesting HOME_AXIS\n");
     fsm_cde.set(CDE_HOME_AXIS);
   } else if (btPad2.pressed()){
-    //if ((cfg.curAxis >> 2) > 0){
-      if (pendant.getCurAxisIdx()){
-        appendLog("requesting TOUCHOFF_AXIS\n");
-        fsm_cde.set(CDE_TOUCHOFF_AXIS);
+    if (pendant.getCurAxisIdx()){
+      appendLog("requesting TOUCHOFF_AXIS\n");
+      fsm_cde.set(CDE_TOUCHOFF_AXIS);
     }else{
       //Show message : "select axis to zero"
       sendToScreen("vis t12,1");
@@ -212,25 +213,13 @@ void State_main::on_state(){
   
   if (btPad3.pressed()){
     appendLog("Pressing button KBD_START_PAUSE\n");
-    //in_report.btn_1 = KBD_START_PAUSE;
-    report_btns.press(KBD_START_PAUSE);
+    report_btns.press((T_ButtonCode){&btPad3, KBD_START_PAUSE});
   }
-  if (btPad3.released()){
-    appendLog("Releasing button KBD_START_PAUSE\n");
-    //in_report.btn_1 = KBD_START_PAUSE;
-    report_btns.release(KBD_START_PAUSE);
-  }  
   
   if (btPad4.pressed()){
     appendLog("Pressing button KBD_HOME\n");
-    //in_report.btn_1 = KBD_HOME;
-    report_btns.press(KBD_HOME);
+    report_btns.press((T_ButtonCode){&btPad4, KBD_HOME});
   }
-  if (btPad4.released()){
-    appendLog("Releasing button KBD_HOME\n");
-    //in_report.btn_1 = KBD_START_PAUSE;
-    report_btns.release(KBD_HOME);
-  } 
 }
 
 

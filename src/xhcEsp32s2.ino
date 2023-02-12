@@ -45,7 +45,7 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
   }
 }
 
-void print_screen(){
+void print_values(){
   appendLog("\nwhb04_out_data\n");
   appendLog("magic:0x%Lx\n", output_report.magic);
   appendLog("day:%u\n", output_report.day);
@@ -96,18 +96,19 @@ void loop() {
   deltaEncRight = newEncRight - oldEncRight;
   oldEncRight = newEncRight;
 
-  if( sendUsbPacket){
+  if(sendUsbPacket){
     xhc_send();
     sendUsbPacket = 0;
   }
 
   fsm_task();
 
+  //For debugging purpose
   if (Serial.available() > 0) {
     receivedChar = Serial.read();
     
     if (receivedChar == '0'){
-      print_screen();
+      print_values();
     }
   }
 }
