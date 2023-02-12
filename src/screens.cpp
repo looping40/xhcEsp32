@@ -145,18 +145,6 @@ void State_main::on_enter(){
 }
 
 void State_main::on_state(){
-  /*if( in_report.btn_1 ){  //if button1 was pressed then release it
-    in_report.btn_1 = 0;
-    appendLog("Releasing button1\n");
-    return;
-  }
-
-  if( in_report.btn_2 ){  //if button1 was pressed then release it
-    in_report.btn_2 = 0;
-    appendLog("Releasing button2\n");
-    return;
-  }*/
-  
   pendant.setAxisEncoder(deltaEncLeft);
   if(pendant.getAxisChanged()){
     in_report.wheel_mode = pendant.getAxisCode();
@@ -228,6 +216,7 @@ void State_main::update_screen(){
     sendToScreen ("p0.pic=" + String(pendant.getCurAxisIdx() + 9));  
   }
 
+  //Show step multiplier
   if (pendant.getCurStepChanged()){
     sendToScreen ("p1.pic=" + String(pendant.getCurStepIdx() + 14));
   }

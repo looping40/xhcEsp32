@@ -40,9 +40,11 @@ class Pendant {
     uint8_t getCurAxisIdx();
     bool getAxisChanged() {return axisChanged;};
 
-    void setStepEncoder(long delta);
+    /*void setStepEncoder(long delta);
     uint8_t getCurStepIdx();
-    bool getCurStepChanged() {return stepChanged;};
+    bool getCurStepChanged() {return stepChanged;};*/
+    void setStepMultiplier(uint8_t stepMul);
+    uint8_t getIdxStepMult();
 
     void update(); //use whb04_out_data content to update interval values
 
@@ -69,8 +71,8 @@ class Pendant {
   private:
     int8_t curAxis = 0;         //value is << 2 , due to encoder steps 
     bool axisChanged = false;
-    int8_t curStepIdx = 0;      //value is << 2 , due to encoder steps
-    bool stepChanged = false; 
+    //int8_t curStepIdx = 0;      //value is << 2 , due to encoder steps
+    //bool stepChanged = false; 
 
     //union{
       posAxis_t curPosAxis[6];
@@ -96,6 +98,9 @@ class Pendant {
 
 	  uint16_t curSpeedOvr;
     bool speedOvrChanged = false;
+
+    uint16_t stepMult;
+    bool stepMultChanged = false;
 };
 
 

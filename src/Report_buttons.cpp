@@ -38,6 +38,6 @@ void Report_buttons::release_keys(){
   }
 }
 
-T_ButtonCode* Report_buttons::get(){
-  return _keys;
+uint8_t Report_buttons::getKeyCode(uint8_t idx){
+  return _keys[idx].keyCode;
 }

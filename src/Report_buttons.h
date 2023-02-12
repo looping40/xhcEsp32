@@ -20,5 +20,5 @@ public:
   bool release(T_ButtonCode* key);  
   void release_keys();
 
-  T_ButtonCode* get();
+  uint8_t getKeyCode(uint8_t idx);
 };
