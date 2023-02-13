@@ -34,7 +34,7 @@ Encoder encRight(9,10);
 config cfg;
 
 whb04_out_data output_report = { 0 };
-whb0x_in_data in_report = { .id = MY_REPORTID_IN };
+whb0x_in_data in_report = { 0 };
 
 USBHIDXHC04ESP32 Vendor(sizeof(whb0x_in_data));
 

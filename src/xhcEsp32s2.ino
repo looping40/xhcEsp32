@@ -58,6 +58,13 @@ void print_values(){
   appendLog("sspeed:%lu\n",  output_report.sspeed);
   appendLog("step_mul:%u\n",  output_report.step_mul);
   appendLog("state:%u\n",  output_report.state);
+
+  appendLog("\nwhb04_in_data\n");
+  appendLog("btn_1:%u\n", in_report.btn_1);
+  appendLog("btn_2:%u\n", in_report.btn_2);
+  appendLog("wheel_mode:%u\n", in_report.wheel_mode);
+  appendLog("wheel:%d\n", in_report.wheel);
+  appendLog("xor_day:%u\n", in_report.xor_day);
 }
 
 

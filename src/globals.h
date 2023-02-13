@@ -89,8 +89,7 @@ typedef struct __attribute__((packed))  {
 	uint8_t state;
 } whb04_out_data;
 
-typedef struct __attribute__((packed))  {
-	uint8_t	id;
+typedef struct __attribute__((packed)) {
 	uint8_t	btn_1;
 	uint8_t	btn_2;
 	uint8_t	wheel_mode;
