@@ -24,7 +24,7 @@ enum axis_code {
 #define KBD_SAFE_Z       0x08
 #define KBD_HOME         0x09
 
-#define KBD_STEPSIZE_UP  0x18
+#define KBD_STEPSIZE_UP  0x0D
 #define KBD_STEPSIZE_DWN 0x19
 
 typedef struct {

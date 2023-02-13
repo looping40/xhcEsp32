@@ -72,7 +72,7 @@ typedef struct{
   uint16_t p_frac;
 }pos_t;
 
-struct __attribute__((packed)) whb04_out_data {
+typedef struct __attribute__((packed))  {
 	/* header of our packet */
 	uint16_t magic; 
 	/* day of the month .. funny i know*/
@@ -87,16 +87,16 @@ struct __attribute__((packed)) whb04_out_data {
 
 	uint8_t step_mul;
 	uint8_t state;
-} ;
+} whb04_out_data;
 
-struct __attribute__((packed)) whb0x_in_data {
+typedef struct __attribute__((packed))  {
 	uint8_t	id;
 	uint8_t	btn_1;
 	uint8_t	btn_2;
 	uint8_t	wheel_mode;
 	int8_t wheel;
 	uint8_t	xor_day;
-} ;
+} whb0x_in_data;
 
 
 extern whb04_out_data output_report;

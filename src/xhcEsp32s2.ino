@@ -111,6 +111,10 @@ void loop() {
       print_values();
     }
 
+    if( receivedChar == '1'){
+      ESP.restart();
+    }
+
     if (receivedChar == 'b'){
       if(report_btns.press(&fsmButton, KBD_STEPSIZE_UP))
         appendLog("Pressing Step up KBD_STEPSIZE_UP\n");
