@@ -13,14 +13,14 @@ long oldEncLeft  = 0;
 long oldEncRight  = 0;
 
 
-Button btBleu(16);
-Button btJaune(15); 
-Button btVert(14);
+KeyCode_Button btBleu(16);
+KeyCode_Button btJaune(15); 
+KeyCode_Button btVert(14);
     
-Button btPad1(1);
-Button btPad2(2);
-Button btPad3(3);
-Button btPad4(4);
+KeyCode_Button btPad1(1);
+KeyCode_Button btPad2(2);
+KeyCode_Button btPad3(3);
+KeyCode_Button btPad4(4);
 
 Button btEncLeft(18);
 Button btEncRight(19);

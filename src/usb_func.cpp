@@ -51,8 +51,8 @@ void xhc_send( ){
   in_report.xor_day = output_report.day ^ in_report.btn_1;
 
   //Set button pressed if needed
-  in_report.btn_1 = report_btns.getKeyCode(0);
-  in_report.btn_2 = report_btns.getKeyCode(1);
+  in_report.btn_1 = report_btns.get(0);
+  in_report.btn_2 = report_btns.get(1);
     
   size_t sent = Vendor.write((const uint8_t*)(&in_report), sizeof(in_report));
   if (sent == sizeof(in_report)){

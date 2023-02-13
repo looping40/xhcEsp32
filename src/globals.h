@@ -20,14 +20,16 @@ extern long oldWheelPos;
 extern long oldEncLeft;
 extern long oldEncRight;
 
-extern Button btJaune; 
-extern Button btBleu;
-extern Button btVert;
+extern KeyCode_Button btJaune; 
+extern KeyCode_Button btBleu;
+extern KeyCode_Button btVert;
 
-extern Button btPad1;
-extern Button btPad2;
-extern Button btPad3;
-extern Button btPad4;
+extern KeyCode_Button btPad1;
+extern KeyCode_Button btPad2;
+extern KeyCode_Button btPad3;
+extern KeyCode_Button btPad4;
+
+extern Fsm_Button fsmButton;
 
 extern Report_buttons report_btns;
 

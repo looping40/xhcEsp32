@@ -22,7 +22,7 @@ State_override_spindle state_override_spindle;
 State_home_axis state_home_axis;
 State_touchOff_axis state_touchOff_axis;
 
-Fsm_xhc04 fsm(&state_init);
+Fsm_xhc04 fsmScreen(&state_init);
 
 Fsm_xhc04::Fsm_xhc04(State* initial_state) : Fsm(initial_state){
 }
@@ -48,12 +48,13 @@ void fsm_task(){
     #ifdef DBG_FSM
     appendLog("FSM sending cde=%u\n", cde);
     #endif
-    fsm.trigger(cde);
+    fsmScreen.trigger(cde);
   }
 
   report_btns.release_keys();
   
-  fsm.run_machine();
+  fsmButton.run_machine();
+  fsmScreen.run_machine();
 }
 
 //*********************************** Init **************************//
@@ -65,39 +66,39 @@ void State_init::on_enter(){
   appendLog("state_init...\n");
   #endif 
 
-  fsm.add_transition(&state_init, &state_main,
+  fsmScreen.add_transition(&state_init, &state_main,
                      CDE_MAIN,
                      NULL);
 
-  fsm.add_transition(&state_main, &state_override_feed,
+  fsmScreen.add_transition(&state_main, &state_override_feed,
                      CDE_OVERRIDE_FEED,
                      NULL);
 
-  fsm.add_transition(&state_override_feed, &state_main, 
+  fsmScreen.add_transition(&state_override_feed, &state_main, 
                      CDE_MAIN,
                      NULL);          
 
-  fsm.add_transition(&state_main, &state_override_spindle,
+  fsmScreen.add_transition(&state_main, &state_override_spindle,
                      CDE_OVERRIDE_SPINDLE,
                      NULL);
 
-  fsm.add_transition(&state_override_spindle, &state_main, 
+  fsmScreen.add_transition(&state_override_spindle, &state_main, 
                      CDE_MAIN,
                      NULL);  
 
-  fsm.add_transition(&state_main, &state_home_axis,
+  fsmScreen.add_transition(&state_main, &state_home_axis,
                      CDE_HOME_AXIS,
                      NULL);
 
-  fsm.add_transition(&state_home_axis, &state_main,
+  fsmScreen.add_transition(&state_home_axis, &state_main,
                      CDE_MAIN,
                      NULL); 
 
-  fsm.add_transition(&state_main, &state_touchOff_axis,
+  fsmScreen.add_transition(&state_main, &state_touchOff_axis,
                      CDE_TOUCHOFF_AXIS,
                      NULL);
 
-  fsm.add_transition(&state_touchOff_axis, &state_main,
+  fsmScreen.add_transition(&state_touchOff_axis, &state_main,
                      CDE_MAIN,
                      NULL);                                       
 
@@ -123,7 +124,7 @@ void State_init::on_enter(){
   Serial1.begin(115200, SERIAL_8N1, RXD2, TXD2); 
   delay(2000);
 
-  fsm.run_machine(); 
+  fsmScreen.run_machine(); 
 
   fsm_cde.set( CDE_MAIN );
 
@@ -155,23 +156,23 @@ void State_main::on_state(){
 
   pendant.setStepEncoder(deltaEncRight);
   //if(pendant.getCurStepChanged()){  // ! Do not test if changed
-    /*appendLog("Processing: %u : ", sizeof(output_report));
+  /*appendLog("Processing: %u : ", sizeof(output_report));
     uint8_t* ptr = (uint8_t*)&output_report;
     for(int i=0;i<sizeof(output_report);i++){
       appendLog("%.2x ", *ptr);
       ptr++;
     }
     appendLog("\n");*/
-    /*nico
-    appendLog("getCurStepIdx()=%u output_report.step_mul=%u\n", pendant.getCurStepIdx(), output_report.step_mul);
+  //nico
+  appendLog("getCurStepIdx()=%u output_report.step_mul=%u\n", pendant.getCurStepIdx(), output_report.step_mul);
 
-    if (pendant.getCurStepIdx() < output_report.step_mul){
-      in_report.btn_1 = KBD_STEPSIZE_UP;
-      appendLog("Pressing Step up button1\n");
-    } else if (pendant.getCurStepIdx() > output_report.step_mul){
-      in_report.btn_1 = KBD_STEPSIZE_DWN;
-      appendLog("Pressing Step down button1\n");
-    }*/
+  if (pendant.getCurStepIdx() < output_report.step_mul){
+    report_btns.press(&fsmButton, KBD_STEPSIZE_UP);
+    appendLog("Pressing Step up KBD_STEPSIZE_UP\n");
+  } else if (pendant.getCurStepIdx() > output_report.step_mul){
+    report_btns.press(&fsmButton, KBD_STEPSIZE_DWN);
+    appendLog("Pressing Step down KBD_STEPSIZE_DWN\n");
+  }
     //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
     //updateScreenStepSize(pendant.getCurStepIdx());
   //}
@@ -201,12 +202,14 @@ void State_main::on_state(){
   
   if (btPad3.pressed()){
     appendLog("Pressing button KBD_START_PAUSE\n");
-    report_btns.press((T_ButtonCode){&btPad3, KBD_START_PAUSE});
+    btPad3.setKeyCode(KBD_START_PAUSE);
+    report_btns.press(&btPad3);
   }
   
   if (btPad4.pressed()){
     appendLog("Pressing button KBD_HOME\n");
-    report_btns.press((T_ButtonCode){&btPad4, KBD_HOME});
+    btPad4.setKeyCode(KBD_HOME);
+    report_btns.press(&btPad4);
   }
 }
 
@@ -216,7 +219,6 @@ void State_main::update_screen(){
     sendToScreen ("p0.pic=" + String(pendant.getCurAxisIdx() + 9));  
   }
 
-  //Show step multiplier
   if (pendant.getCurStepChanged()){
     sendToScreen ("p1.pic=" + String(pendant.getCurStepIdx() + 14));
   }

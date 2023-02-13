@@ -100,7 +100,7 @@ USBHIDXHC04ESP32::USBHIDXHC04ESP32(uint8_t report_size, bool prepend): hid(){
     static bool initialized = false;
     if(!initialized){
         initialized = true;
-        hid.addDevice(this, TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE_LEN); //nico
+        hid.addDevice(this, TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE_LEN);
         if (hid.addDevice(this, TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE_LEN)){
             log_d("addDevice succeeded");
         }
@@ -117,7 +117,7 @@ uint16_t USBHIDXHC04ESP32::_onGetDescriptor(uint8_t* dst){
         TUD_HID_REPORT_DESC_GENERIC_INOUT_FEATURE(HID_VENDOR_REPORT_SIZE)
     };
 
-    log_d("USBHIDXHC04ESP32::_onGetDescriptor ->");//nico
+    log_d("USBHIDXHC04ESP32::_onGetDescriptor ->");
 
     memcpy(dst, report_descriptor, sizeof(report_descriptor));
 
@@ -161,7 +161,7 @@ void USBHIDXHC04ESP32::onEvent(esp_event_handler_t callback){
 }
 
 void USBHIDXHC04ESP32::onEvent(arduino_usb_hid_vendor_event_t event, esp_event_handler_t callback){
-    log_d("onEvent -->");    //nico
+    log_d("onEvent -->");
     esp_err_t res = arduino_usb_event_handler_register_with(ARDUINO_USB_HID_HXC04_EVENTS, event, callback, this);
     if (res != ESP_OK){
         log_e("Failed to register onEvent ! ");
@@ -170,7 +170,7 @@ void USBHIDXHC04ESP32::onEvent(arduino_usb_hid_vendor_event_t event, esp_event_h
 }
 
 uint16_t USBHIDXHC04ESP32::_onGetFeature(uint8_t report_id, uint8_t* buffer, uint16_t len){
-    log_d("USBHIDXHC04ESP32::_onGetFeature  %u\n", report_id); //nico
+    log_d("USBHIDXHC04ESP32::_onGetFeature  %u\n", report_id);
     if(report_id != MY_REPORTID_IN){
         log_d("Invalid report number");
         return 0;
@@ -184,8 +184,8 @@ uint16_t USBHIDXHC04ESP32::_onGetFeature(uint8_t report_id, uint8_t* buffer, uin
 }
 
 void USBHIDXHC04ESP32::_onSetFeature(uint8_t report_id, const uint8_t* buffer, uint16_t len){
-    //log_d("USBHIDXHC04ESP32::_onSetFeature  report_id=%u", report_id); //nico
-    if(report_id != HID_REPORT_ID_VENDOR){ //nico
+    //log_d("USBHIDXHC04ESP32::_onSetFeature  report_id=%u", report_id);
+    if(report_id != HID_REPORT_ID_VENDOR){
         log_d("Invalid report number");
         return;
     }
@@ -197,9 +197,9 @@ void USBHIDXHC04ESP32::_onSetFeature(uint8_t report_id, const uint8_t* buffer, u
 }
 
 void USBHIDXHC04ESP32::_onOutput(uint8_t report_id, const uint8_t* buffer, uint16_t len){
-    log_d("USBHIDXHC04ESP32::_onOutput  %u\n", report_id); //nico
+    log_d("USBHIDXHC04ESP32::_onOutput  %u\n", report_id);
     if(report_id != HID_REPORT_ID_VENDOR){
-        log_d("Invalid report number");    //nico
+        log_d("Invalid report number");
         return;
     }
     for(uint32_t i=0; i<len; i++){
@@ -216,7 +216,7 @@ void USBHIDXHC04ESP32::_onOutput(uint8_t report_id, const uint8_t* buffer, uint1
 }
 
 size_t USBHIDXHC04ESP32::write(const uint8_t* buffer, size_t len){
-    //log_d("USBHIDXHC04ESP32::write len=%u", len); //nico
+    //log_d("USBHIDXHC04ESP32::write len=%u", len);
     uint8_t hid_in[HID_VENDOR_REPORT_SIZE];
     const uint8_t * data = (const uint8_t *)buffer;
     uint8_t size_offset = prepend_size?1:0;

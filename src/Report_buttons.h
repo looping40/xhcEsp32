@@ -2,12 +2,22 @@
 
 #include "Arduino.h"
 #include "Button.h"
+#include "Fsm_Button.h"
 
 #define NB_KEYS 2
 
+class KeyCode_Button: public Button{
+private:
+  uint8_t _keyCode;
+public:
+  KeyCode_Button (int pin);
+  void setKeyCode(uint8_t newKeyCode);
+  uint8_t getKeyCode();  
+};
+
 typedef struct {
-  Button* btn;
-  uint8_t keyCode;
+  KeyCode_Button* btn;
+  Fsm_Button* fsmBtn;
 }T_ButtonCode;
 
 
@@ -15,10 +25,15 @@ class Report_buttons {
 private:
   T_ButtonCode _keys[NB_KEYS];
 public:
-  Report_buttons(); 
-  bool press(T_ButtonCode key);
-  bool release(T_ButtonCode* key);  
+  Report_buttons();
+  
+  bool press(KeyCode_Button* key);
+  bool press(Fsm_Button* fsmKey, uint8_t keyCode);
+  
+  bool release(KeyCode_Button* key);
+  bool release(Fsm_Button* fsmKey);
+  
   void release_keys();
 
-  uint8_t getKeyCode(uint8_t idx);
+  uint8_t get(uint8_t idx);
 };

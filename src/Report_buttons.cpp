@@ -2,42 +2,93 @@
 #include "log.h"
 
 
-Report_buttons::Report_buttons(){
+//*********************************** KeyCode_Button **************************//
+KeyCode_Button::KeyCode_Button(int pin) : Button(pin){
+}
+
+void KeyCode_Button::setKeyCode(uint8_t newKeyCode){
+  _keyCode = newKeyCode;
+}
+
+uint8_t KeyCode_Button::getKeyCode(){
+  return _keyCode;
 }
 
 
-bool Report_buttons::press(T_ButtonCode key){
+//*********************************** Report_buttons **************************//
+Report_buttons::Report_buttons(){}
+
+
+bool Report_buttons::press(KeyCode_Button* key){
   for (uint8_t i=0; i<NB_KEYS; i++){
-    if (!_keys[i].keyCode){
-      _keys[i].btn = key.btn;
-      _keys[i].keyCode = key.keyCode;
-      appendLog("Pressed[%u]@%u\n", key.keyCode, i);
+    if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr )){
+      _keys[i].btn = key;
+      appendLog("Pressed[%u]@%u\n", key->getKeyCode(), i);
       return true;
     }
   }
   return false;
 }
 
-bool Report_buttons::release(T_ButtonCode* key){
+bool Report_buttons::press(Fsm_Button* fsmKey, uint8_t keyCode){
+ for (uint8_t i=0; i<NB_KEYS; i++){
+    if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr)){
+      _keys[i].fsmBtn = fsmKey;
+      fsmKey->press(keyCode);
+      return true;
+    }
+ }
+ return false;
+}
+
+
+
+bool Report_buttons::release(KeyCode_Button* key){
   for (uint8_t i=0; i<NB_KEYS; i++){
-    if (_keys[i].keyCode == key->keyCode){
+    if (_keys[i].btn == key){
       _keys[i].btn = NULL;
-      _keys[i].keyCode = 0;
-      appendLog("Release[%u]@%u\n", key->keyCode, i);
+      appendLog("Release[%u]@%u\n", key->getKeyCode(), i);
       return true; 
     }
   }
   return false;
 }
 
+bool Report_buttons::release(Fsm_Button* fsmKey){
+  for (uint8_t i=0; i<NB_KEYS; i++){
+    if (_keys[i].fsmBtn == fsmKey){
+      _keys[i].fsmBtn = NULL;
+      appendLog("Release[%u]@%u\n", fsmKey->getKeyCode(), i);
+      return true; 
+    }
+  }
+  return false;
+}
+
+
 void Report_buttons::release_keys(){
   for (uint8_t i=0; i<NB_KEYS; i++){
     if ((_keys[i].btn)  && (_keys[i].btn->released())){
-      release(&_keys[i]);
+      release(_keys[i].btn);
+    }
+
+    if ((_keys[i].fsmBtn) && (_keys[i].fsmBtn->released())){
+      release(_keys[i].fsmBtn);
     }
   }
 }
 
-uint8_t Report_buttons::getKeyCode(uint8_t idx){
-  return _keys[idx].keyCode;
+
+
+
+
+uint8_t Report_buttons::get(uint8_t idx){
+  if (_keys[idx].btn)
+    return _keys[idx].btn->getKeyCode();
+  
+  if( _keys[idx].fsmBtn)
+    return _keys->fsmBtn->getKeyCode();
+
+  return 0;
 }
+
