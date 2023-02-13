@@ -7,8 +7,8 @@ State_btn_done state_btn_done;
 
 Fsm_Button fsmButton(&state_btn_init);
 
-#define TIME_PUSHED 200
-#define TIME_RELEASED 200
+#define TIME_PUSHED 1000
+#define TIME_RELEASED 1000
 
 
 //*********************************** Fsm_Button **************************//

@@ -36,6 +36,7 @@ bool Report_buttons::press(Fsm_Button* fsmKey, uint8_t keyCode){
     if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr)){
       _keys[i].fsmBtn = fsmKey;
       fsmKey->press(keyCode);
+      appendLog("Pressed[%u]@%u\n", fsmKey->getKeyCode(), i);
       return true;
     }
  }
