@@ -7,8 +7,18 @@ Pendant pendant;
 #define NB_AXIS 5
 #define MAX_AXIS_INC (NB_AXIS << 2)
 
-uint16_t STEP_MUL[] =    {0, 1, 5, 10, 20, 30, 40, 50, 100, 500 };
-uint8_t STEP_IDX_PNG[] = {0, 1, 0,  2,  0,  0,  0,  0 ,  3,   0 }; //1,10,100,1000
+const stepIdx_t STEP_MULT[11] = { {.multiplier=0, .idx_image=0},
+                                  {.multiplier=1, .idx_image=1},
+                                  {.multiplier=5, .idx_image=0},
+                                  {.multiplier=10, .idx_image=2},
+                                  {.multiplier=20, .idx_image=0},
+                                  {.multiplier=30, .idx_image=0},
+                                  {.multiplier=40, .idx_image=0},
+                                  {.multiplier=50, .idx_image=0},
+                                  {.multiplier=100, .idx_image=3},
+                                  {.multiplier=500, .idx_image=0},
+                                  {.multiplier=1000, .idx_image=4}
+                                };
 
 void Pendant::setAxisEncoder(long newVal){
     if(newVal){
@@ -79,24 +89,6 @@ axis_code Pendant::getAxisCode(){
     return res;
 }
 
-uint8_t Pendant::getCurStepIdx() {
-    stepMultChanged = false;
-     
-    stepMult
-    return curStepIdx >> 2;
-}
-/*
-void Pendant::setStepEncoder(long delta){
-    if(delta){
-        curStepIdx += delta;
-        if(curStepIdx < 0){
-            curStepIdx = 0;
-        }else if (curStepIdx > MAX_AXIS_INC){
-            curStepIdx = MAX_AXIS_INC;
-        }
-        stepChanged = true;
-    }
-}*/
 
 void Pendant::update(){
     setPosAxis(&output_report.pos[0]);
@@ -153,7 +145,7 @@ void Pendant::setRpm(int newRpm){
 
 
 int Pendant::getFeed(){
-    feedChanged = false;
+    _feedChanged = false;
     return curFeed;
 }
 
@@ -161,44 +153,54 @@ int Pendant::getFeed(){
 void Pendant::setFeed(int newFeed){
     if (curFeed != newFeed){
         curFeed = newFeed;
-        feedChanged = true;
+        _feedChanged = true;
     }
 }
 
 int Pendant::getFeedOvr(){
-    feedOvrChanged = false;
-    return curFeedOvr;
+    _feedOvrChanged = false;
+    return _curFeedOvr;
 }
 
 
 void Pendant::setFeedOvr(uint16_t newFeedOvr){
-    if (curFeedOvr != newFeedOvr){
-        curFeedOvr = newFeedOvr;
-        feedOvrChanged = true;
+    if (_curFeedOvr != newFeedOvr){
+        _curFeedOvr = newFeedOvr;
+        _feedOvrChanged = true;
     }
 }
 
 
 int Pendant::getSpeedOvr(){
-    speedOvrChanged = false;
-    return curSpeedOvr;
+    _speedOvrChanged = false;
+    return _curSpeedOvr;
 }
 
 
 void Pendant::setSpeedOvr(uint16_t newSpeedOvr){
-    if (curSpeedOvr != newSpeedOvr){
-        curSpeedOvr = newSpeedOvr;
-        speedOvrChanged = true;
+    if (_curSpeedOvr != newSpeedOvr){
+        _curSpeedOvr = newSpeedOvr;
+        _speedOvrChanged = true;
     }
 }
 
 
-void Pendant::setStepMultiplier(uint8_t newStepMul){
-    uint16_t prevStepMult = this->stepMult;
-    newStepMul &= 0x0F;
-    if ((newStepMul <= 0x09) && (prevStepMult != STEP_MUL[newStepMul])){
-        stepMult = STEP_MUL[newStepMul];
-        stepMultChanged = true;
+void Pendant::setStepMultiplier(uint16_t newStepMult){
+    uint16_t prevStepMultIdx = this->_stepMultIdx;
+    newStepMult &= 0x0F;
+    
+    for (uint8_t i=0;i<sizeof(STEP_MULT)/sizeof(STEP_MULT[0]);i++){
+        if ((newStepMult == STEP_MULT[i].multiplier) && (prevStepMultIdx != i)){
+            _stepMultIdx = i;
+            _stepMultIdxChanged = true;
+        }
     }
 }
+   
+uint8_t Pendant::getIdxStepMult(){
+    return _stepMultIdx;
+}
 
+uint16_t Pendant::getValueStepMult(){
+    return STEP_MULT[_stepMultIdx].multiplier;
+}

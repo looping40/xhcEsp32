@@ -154,24 +154,15 @@ void State_main::on_state(){
     //updateScreenAxis(pendant.getCurAxisIdx());
   }   
 
-  pendant.setStepEncoder(deltaEncRight);
-  //if(pendant.getCurStepChanged()){  // ! Do not test if changed
-  /*appendLog("Processing: %u : ", sizeof(output_report));
-    uint8_t* ptr = (uint8_t*)&output_report;
-    for(int i=0;i<sizeof(output_report);i++){
-      appendLog("%.2x ", *ptr);
-      ptr++;
-    }
-    appendLog("\n");*/
-  //nico
-  appendLog("getCurStepIdx()=%u output_report.step_mul=%u\n", pendant.getCurStepIdx(), output_report.step_mul);
+  //pendant.changeStepMultiplier(deltaEncRight);
+  //appendLog("getCurStepIdx()=%u output_report.step_mul=%u\n", pendant.getIdxStepMult(), output_report.step_mul);
 
-  if (pendant.getCurStepIdx() < output_report.step_mul){
-    report_btns.press(&fsmButton, KBD_STEPSIZE_UP);
-    appendLog("Pressing Step up KBD_STEPSIZE_UP\n");
-  } else if (pendant.getCurStepIdx() > output_report.step_mul){
-    report_btns.press(&fsmButton, KBD_STEPSIZE_DWN);
-    appendLog("Pressing Step down KBD_STEPSIZE_DWN\n");
+  if (pendant.getValueStepMult() < output_report.step_mul){
+    if(report_btns.press(&fsmButton, KBD_STEPSIZE_UP))
+      appendLog("Pressing Step up KBD_STEPSIZE_UP\n");
+  } else if (pendant.getValueStepMult() > output_report.step_mul){
+    if(report_btns.press(&fsmButton, KBD_STEPSIZE_DWN))
+      appendLog("Pressing Step down KBD_STEPSIZE_DWN\n");
   }
     //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
     //updateScreenStepSize(pendant.getCurStepIdx());
@@ -219,8 +210,8 @@ void State_main::update_screen(){
     sendToScreen ("p0.pic=" + String(pendant.getCurAxisIdx() + 9));  
   }
 
-  if (pendant.getCurStepChanged()){
-    sendToScreen ("p1.pic=" + String(pendant.getCurStepIdx() + 14));
+  if (pendant.getIdxStepMult()){  //when 0 -> step not supported
+    sendToScreen ("p1.pic=" + String(pendant.getIdxStepMult() + 14-1));
   }
 
   //X pos workspace position

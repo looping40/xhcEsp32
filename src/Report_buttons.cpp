@@ -30,6 +30,7 @@ bool Report_buttons::press(KeyCode_Button* key){
   return false;
 }
 
+
 bool Report_buttons::press(Fsm_Button* fsmKey, uint8_t keyCode){
  for (uint8_t i=0; i<NB_KEYS; i++){
     if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr)){
@@ -42,7 +43,6 @@ bool Report_buttons::press(Fsm_Button* fsmKey, uint8_t keyCode){
 }
 
 
-
 bool Report_buttons::release(KeyCode_Button* key){
   for (uint8_t i=0; i<NB_KEYS; i++){
     if (_keys[i].btn == key){
@@ -53,6 +53,7 @@ bool Report_buttons::release(KeyCode_Button* key){
   }
   return false;
 }
+
 
 bool Report_buttons::release(Fsm_Button* fsmKey){
   for (uint8_t i=0; i<NB_KEYS; i++){

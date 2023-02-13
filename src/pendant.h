@@ -25,12 +25,17 @@ enum axis_code {
 #define KBD_HOME         0x09
 
 #define KBD_STEPSIZE_UP  0x18
-#define KBD_STEPSIZE_DWN 0x18
+#define KBD_STEPSIZE_DWN 0x19
 
 typedef struct {
   int16_t p_int;
   int16_t p_frac;
 }posAxis_t;
+
+typedef struct {
+  uint16_t multiplier;
+  uint8_t idx_image;
+}stepIdx_t;
 
 class Pendant {  
   public:
@@ -40,11 +45,9 @@ class Pendant {
     uint8_t getCurAxisIdx();
     bool getAxisChanged() {return axisChanged;};
 
-    /*void setStepEncoder(long delta);
-    uint8_t getCurStepIdx();
-    bool getCurStepChanged() {return stepChanged;};*/
-    void setStepMultiplier(uint8_t stepMul);
+    void setStepMultiplier(uint16_t newStepMult);
     uint8_t getIdxStepMult();
+    uint16_t getValueStepMult();
 
     void update(); //use whb04_out_data content to update interval values
 
@@ -56,51 +59,39 @@ class Pendant {
     int getRpm();
     void setRpm(int newRpm);
 
-    bool getFeedChanged(){return feedChanged;};
+    bool getFeedChanged(){return _feedChanged;};
     int getFeed();
     void setFeed(int newFeed);
 
-    bool getFeedOvrChanged(){return feedOvrChanged;};
+    bool getFeedOvrChanged(){return _feedOvrChanged;};
     int getFeedOvr();
     void setFeedOvr(uint16_t newFeedOvr);
 
-    bool getSpeedOvrChanged(){return speedOvrChanged;};
+    bool getSpeedOvrChanged(){return _speedOvrChanged;};
     int getSpeedOvr();
     void setSpeedOvr(uint16_t newSpeedOvr);
 
   private:
     int8_t curAxis = 0;         //value is << 2 , due to encoder steps 
     bool axisChanged = false;
-    //int8_t curStepIdx = 0;      //value is << 2 , due to encoder steps
-    //bool stepChanged = false; 
 
-    //union{
-      posAxis_t curPosAxis[6];
-      /*struct{
-        struct{
-          posAxis_t curPosAxis[3];
-        }WC;
-        struct{
-          posAxis_t curPosAxis[3];
-        }MC;
-      };*/
-    //};
+    posAxis_t curPosAxis[6];
     bool posAxisChanged[6];
 
     uint16_t curRpm;
     bool rpmChanged = false; 
 
     uint16_t curFeed;
-    bool feedChanged = false;
+    bool _feedChanged = false;
 
-    uint16_t curFeedOvr;
-    bool feedOvrChanged = false;
+    uint16_t _curFeedOvr;
+    bool _feedOvrChanged = false;
 
-	  uint16_t curSpeedOvr;
-    bool speedOvrChanged = false;
+	  uint16_t _curSpeedOvr;
+    bool _speedOvrChanged = false;
 
-    uint16_t stepMult;
-    bool stepMultChanged = false;
+    uint16_t _stepMultIdx;
+    bool _stepMultIdxChanged = false;
 };
 
 
