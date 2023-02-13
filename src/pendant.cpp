@@ -4,9 +4,6 @@
 
 Pendant pendant;
 
-#define NB_AXIS 5
-#define MAX_AXIS_INC (NB_AXIS << 2)
-
 const stepIdx_t STEP_MULT[11] = { {.multiplier=0, .idx_image=0},
                                   {.multiplier=1, .idx_image=1},
                                   {.multiplier=5, .idx_image=0},

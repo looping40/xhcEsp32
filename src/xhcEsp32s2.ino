@@ -110,5 +110,15 @@ void loop() {
     if (receivedChar == '0'){
       print_values();
     }
+
+    if (receivedChar == 'b'){
+      if(report_btns.press(&fsmButton, KBD_STEPSIZE_UP))
+        appendLog("Pressing Step up KBD_STEPSIZE_UP\n");
+    }
+
+    if (receivedChar == 'j'){
+      if(report_btns.press(&fsmButton, KBD_STEPSIZE_DWN))
+        appendLog("Pressing Step up KBD_STEPSIZE_DWN\n");
+    }
   }
 }
