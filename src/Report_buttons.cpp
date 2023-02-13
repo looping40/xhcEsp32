@@ -23,7 +23,7 @@ bool Report_buttons::press(KeyCode_Button* key){
   for (uint8_t i=0; i<NB_KEYS; i++){
     if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr )){
       _keys[i].btn = key;
-      appendLog("Pressed[%u]@%u\n", key->getKeyCode(), i);
+      appendLog("Pressed[%u]@0x%x\n", i, key->getKeyCode());
       return true;
     }
   }
@@ -36,7 +36,7 @@ bool Report_buttons::press(Fsm_Button* fsmKey, uint8_t keyCode){
     if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr)){
       _keys[i].fsmBtn = fsmKey;
       fsmKey->press(keyCode);
-      appendLog("Pressed[%u]@%u\n", fsmKey->getKeyCode(), i);
+      appendLog("Pressed[%u]@0x%x\n",i , fsmKey->getKeyCode());
       return true;
     }
  }
@@ -48,7 +48,7 @@ bool Report_buttons::release(KeyCode_Button* key){
   for (uint8_t i=0; i<NB_KEYS; i++){
     if (_keys[i].btn == key){
       _keys[i].btn = NULL;
-      appendLog("Release[%u]@%u\n", key->getKeyCode(), i);
+      appendLog("Release[%u]@0x%x\n", i, key->getKeyCode());
       return true; 
     }
   }
@@ -60,7 +60,7 @@ bool Report_buttons::release(Fsm_Button* fsmKey){
   for (uint8_t i=0; i<NB_KEYS; i++){
     if (_keys[i].fsmBtn == fsmKey){
       _keys[i].fsmBtn = NULL;
-      appendLog("Release[%u]@%u\n", fsmKey->getKeyCode(), i);
+      appendLog("Release[%u]@0x%x\n", i, fsmKey->getKeyCode());
       return true; 
     }
   }
