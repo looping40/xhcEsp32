@@ -3,12 +3,6 @@
 #include <Arduino.h>
 #include "Fsm.h"
 
-/*
-#define GOTO_MAIN 0
-#define GOTO_OVERRIDE_FEED 1
-#define GOTO_OVERRIDE_SPINDLE 2
-#define GOTO_HOME_AXIS 3
-#define GOTO_TOUCHOFF_AXIS 4*/
 
 enum cde_fsm {CDE_MAIN, CDE_OVERRIDE_FEED, CDE_OVERRIDE_SPINDLE, CDE_HOME_AXIS, CDE_TOUCHOFF_AXIS, NO_CDE };
 
@@ -80,6 +74,9 @@ public:
 
 
 class State_main: public State_xhc04{
+  private:
+  int idxTargetStepMult;
+  uint8_t getNextIdxStepMult(uint8_t curIdx, int8_t delta);
 public:
     void on_enter();
     void on_state();

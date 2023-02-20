@@ -47,17 +47,17 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
 void print_values(){
   appendLog("\nwhb04_out_data\n");
-  appendLog("magic:0x%Lx\n", output_report.magic);
-  appendLog("day:%u\n", output_report.day);
+  appendLog("magic:0x%Lx\n", out_report.magic);
+  appendLog("day:%u\n", out_report.day);
   for(uint8_t i=0;i<6;i++){
     appendLog("pos[%u]:%ld,%ld\n", i, pendant.getAxisPos(i).p_int, pendant.getAxisPos(i).p_frac); 
   }
-  appendLog("feedrate_ovr:%lu\n",  output_report.feedrate_ovr);
-  appendLog("sspeed_ovr:%lu\n",  output_report.sspeed_ovr);
-  appendLog("feedrate:%lu\n",  output_report.feedrate);
-  appendLog("sspeed:%lu\n",  output_report.sspeed);
-  appendLog("step_mul:%u\n",  output_report.step_mul);
-  appendLog("state:%u\n",  output_report.state);
+  appendLog("feedrate_ovr:%lu\n",  out_report.feedrate_ovr);
+  appendLog("sspeed_ovr:%lu\n",  out_report.sspeed_ovr);
+  appendLog("feedrate:%lu\n",  out_report.feedrate);
+  appendLog("sspeed:%lu\n",  out_report.sspeed);
+  appendLog("step_mul:%u\n",  out_report.step_mul);
+  appendLog("state:%u\n",  out_report.state);
 
   appendLog("\nwhb04_in_data\n");
   appendLog("btn_1:%u\n", in_report.btn_1);
@@ -103,13 +103,7 @@ void loop() {
   deltaEncRight = newEncRight - oldEncRight;
   oldEncRight = newEncRight;
 
-  if(sendUsbPacket){
-    xhc_send();
-    sendUsbPacket = 0;
-  }
-
-  fsm_task();
-
+  
   //For debugging purpose
   if (Serial.available() > 0) {
     receivedChar = Serial.read();
@@ -123,13 +117,31 @@ void loop() {
     }
 
     if (receivedChar == 'b'){
-      if(report_btns.press(&fsmButton, KBD_STEPSIZE_UP))
+      if(report_btns.press(&fsmButton, BUTTON_STEP_UP))
         appendLog("Pressing Step up KBD_STEPSIZE_UP\n");
     }
 
     if (receivedChar == 'j'){
-      if(report_btns.press(&fsmButton, KBD_STEPSIZE_DWN))
+      if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN))
         appendLog("Pressing Step up KBD_STEPSIZE_DWN\n");
     }
+
+    if (receivedChar == '+'){
+      appendLog("Simu EncRight +2\n");
+      deltaEncRight = 4;
+    }
+
+    if (receivedChar == '-'){
+      appendLog("Simu EncRight -2\n");
+      deltaEncRight = -4;
+    }
   }
+
+  if(sendUsbPacket){
+    xhc_send();
+    sendUsbPacket = 0;
+  }
+
+  fsm_task();
+
 }

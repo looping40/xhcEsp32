@@ -9,8 +9,8 @@
 
 
 extern String COORD_SYS[9];
-extern String AXIS[5];
-extern float STEPS[7];
+extern const String AXIS[5];
+extern const float STEPS[7];
 
 extern long deltaWheel;
 extern long deltaEncLeft;
@@ -66,6 +66,12 @@ enum en_button{
   en_EncRight
 };
 
+typedef struct {
+  uint16_t multiplier;
+  uint8_t idx_image;
+}stepIdx_t;
+
+extern const stepIdx_t STEP_MULT[11];
 
 typedef struct{
   uint16_t p_int;
@@ -98,7 +104,7 @@ typedef struct __attribute__((packed)) {
 } whb0x_in_data;
 
 
-extern whb04_out_data output_report;
+extern whb04_out_data out_report;
 extern whb0x_in_data in_report;
 
 extern USBHIDXHC04ESP32 Vendor;

@@ -33,7 +33,7 @@ bool xhc_recv( uint8_t *data ){
 
   magic_found = 0;
   
-  memcpy( &output_report, &tmp_buff, sizeof(output_report));
+  memcpy( &out_report, &tmp_buff, sizeof(out_report));
 
   #ifdef SHOW_HID_PACKET
   appendLog("Receiving: ");
@@ -48,7 +48,7 @@ bool xhc_recv( uint8_t *data ){
 
 void xhc_send( ){  
   // update XOR key
-  in_report.xor_day = output_report.day ^ in_report.btn_1;
+  in_report.xor_day = out_report.day ^ in_report.btn_1;
 
   //Set button pressed if needed
   in_report.btn_1 = report_btns.get(0);

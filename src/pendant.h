@@ -14,7 +14,7 @@ enum axis_code {
    Axis_Speed = 0x15,
 };
 
-#define KBD_STOP         0x16
+/*#define KBD_STOP         0x16
 #define KBD_GOTO_ZERO    0x01
 #define KBD_START_PAUSE  0x02
 #define KBD_REWIND       0x03
@@ -25,17 +25,37 @@ enum axis_code {
 #define KBD_HOME         0x09
 
 #define KBD_STEPSIZE_UP  0x0D
-#define KBD_STEPSIZE_DWN 0x19
+#define KBD_STEPSIZE_DWN 0x19*/
+
+#define BUTTON_GOTO_ZERO   0x01
+#define BUTTON_START_PAUSE 0x02
+#define BUTTON_REWIND      0x03
+#define BUTTON_PROBE_Z     0x04
+#define BUTTON_MACRO_3     0x05
+#define BUTTON_HALF        0x06
+#define BUTTON_ZERO        0x07
+#define BUTTON_SAFE_Z      0x08
+#define BUTTON_HOME        0x09
+#define BUTTON_MACRO_1     0x0A
+#define BUTTON_MACRO_2     0x0B
+#define BUTTON_SPINDLE     0x0C
+#define BUTTON_STEP_UP     0x0D
+#define BUTTON_STEP_DOWN   0x0E
+#define BUTTON_MODE        0x0F
+#define BUTTON_MACRO_6     0x10
+#define BUTTON_MACRO_7     0x12
+#define BUTTON_STOP        0x13
+#define BUTTON_RESET       0x14
+
+
+
+
 
 typedef struct {
   int16_t p_int;
   int16_t p_frac;
 }posAxis_t;
 
-typedef struct {
-  uint16_t multiplier;
-  uint8_t idx_image;
-}stepIdx_t;
 
 class Pendant {  
   public:
@@ -45,9 +65,9 @@ class Pendant {
     uint8_t getCurAxisIdx();
     bool getAxisChanged() {return axisChanged;};
 
-    void setStepMultiplier(uint16_t newStepMult);
+    void setStepMultiplier(uint8_t newStepMult);
     uint8_t getIdxStepMult();
-    uint16_t getValueStepMult();
+    //uint16_t getValueStepMult();
 
     void update(); //use whb04_out_data content to update interval values
 
@@ -84,13 +104,13 @@ class Pendant {
     uint16_t curFeed;
     bool _feedChanged = false;
 
-    uint16_t _curFeedOvr;
+    uint16_t _curFeedOvr = 0;
     bool _feedOvrChanged = false;
 
-	  uint16_t _curSpeedOvr;
+	  uint16_t _curSpeedOvr = 0;
     bool _speedOvrChanged = false;
 
-    uint16_t _stepMultIdx;
+    uint8_t _stepMultIdx = 0;
     bool _stepMultIdxChanged = false;
 };
 

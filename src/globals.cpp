@@ -1,8 +1,21 @@
 #include "globals.h"
 
 String COORD_SYS[9] = {"P1 G54", "P2 G55", "P3 G56", "P4 G57", "P5 G58", "P6 G59", "P7 G59.1", "P8 G59.2", "P9 G59.3"};
-String AXIS[5] = {"OFF", "X", "Y", "Z", "A"};
-float STEPS[7] = {0.0, 5.0, 1.0, 0.5, 0.1, 0.05, 0.01};
+const String AXIS[5] = {"OFF", "X", "Y", "Z", "A"};
+const float STEPS[7] = {0.0, 5.0, 1.0, 0.5, 0.1, 0.05, 0.01};
+
+const stepIdx_t STEP_MULT[11] = { {.multiplier=0, .idx_image=0},
+                                  {.multiplier=1, .idx_image=1},
+                                  {.multiplier=5, .idx_image=0},
+                                  {.multiplier=10, .idx_image=2},
+                                  {.multiplier=20, .idx_image=0},
+                                  {.multiplier=30, .idx_image=0},
+                                  {.multiplier=40, .idx_image=0},
+                                  {.multiplier=50, .idx_image=0},
+                                  {.multiplier=100, .idx_image=3},
+                                  {.multiplier=500, .idx_image=0},
+                                  {.multiplier=1000, .idx_image=4}
+                                };
 
 long deltaWheel = 0;
 long deltaEncLeft = 0;
@@ -33,7 +46,7 @@ Encoder encRight(9,10);
 
 config cfg;
 
-whb04_out_data output_report = { 0 };
+whb04_out_data out_report = { 0 };
 whb0x_in_data in_report = { 0 };
 
 USBHIDXHC04ESP32 Vendor(sizeof(whb0x_in_data));

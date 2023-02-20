@@ -141,7 +141,9 @@ void State_main::on_enter(){
   #endif 
   sendToScreen ("page 0");
 
-  in_report.btn_1 = 0;
+  //in_report.btn_1 = 0;
+  //idxTargetStepMult = pendant.getIdxStepMult();
+  pendant.setStepMultiplier(out_report.step_mul);
   in_report.wheel_mode = pendant.getAxisCode();
 }
 
@@ -154,16 +156,20 @@ void State_main::on_state(){
     //updateScreenAxis(pendant.getCurAxisIdx());
   }   
 
-  //pendant.changeStepMultiplier(deltaEncRight);
-  //appendLog("getCurStepIdx()=%u output_report.step_mul=%u\n", pendant.getIdxStepMult(), output_report.step_mul);
+  pendant.setStepMultiplier(out_report.step_mul);
+  idxTargetStepMult = getNextIdxStepMult(pendant.getIdxStepMult(), deltaEncRight >> 2);
 
-  if (pendant.getValueStepMult() < output_report.step_mul){
-    if(report_btns.press(&fsmButton, KBD_STEPSIZE_UP))
-      appendLog("Pressing Step up KBD_STEPSIZE_UP\n");
-  } else if (pendant.getValueStepMult() > output_report.step_mul){
-    if(report_btns.press(&fsmButton, KBD_STEPSIZE_DWN))
-      appendLog("Pressing Step down KBD_STEPSIZE_DWN\n");
+  if(idxTargetStepMult >  pendant.getIdxStepMult()){
+    //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
+    if(report_btns.press(&fsmButton, BUTTON_STEP_UP))
+      appendLog("Pressing BUTTON_STEP_UP\n");
   }
+
+  if (idxTargetStepMult < pendant.getIdxStepMult() ){
+    //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
+    if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN))
+      appendLog("Pressing BUTTON_STEP_DOWN\n");    
+  } 
     //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
     //updateScreenStepSize(pendant.getCurStepIdx());
   //}
@@ -193,13 +199,13 @@ void State_main::on_state(){
   
   if (btPad3.pressed()){
     appendLog("Pressing button KBD_START_PAUSE\n");
-    btPad3.setKeyCode(KBD_START_PAUSE);
+    btPad3.setKeyCode(BUTTON_START_PAUSE);
     report_btns.press(&btPad3);
   }
   
   if (btPad4.pressed()){
     appendLog("Pressing button KBD_HOME\n");
-    btPad4.setKeyCode(KBD_HOME);
+    btPad4.setKeyCode(BUTTON_HOME);
     report_btns.press(&btPad4);
   }
 }
@@ -258,6 +264,30 @@ void State_main::update_screen(){
   }
 }
 
+uint8_t State_main::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
+  if (!delta)
+    return curIdx;
+
+  if (delta > 0)
+    while (( curIdx < (sizeof(STEP_MULT)/sizeof(STEP_MULT[0]))-1) && delta){
+      curIdx++;
+      if (STEP_MULT[curIdx].idx_image)
+        delta--;
+      if (!delta)
+        break;
+    }
+
+    if (delta < 0)
+      while ( (curIdx>1) && delta){
+        curIdx--;
+        if (STEP_MULT[curIdx].idx_image)
+          delta--;
+        if (!delta)
+          break;
+    }
+
+  return curIdx;
+}
 
 //*********************************** Override feed **************************//
 void State_override_feed::on_enter(){

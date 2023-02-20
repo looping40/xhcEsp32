@@ -4,18 +4,6 @@
 
 Pendant pendant;
 
-const stepIdx_t STEP_MULT[11] = { {.multiplier=0, .idx_image=0},
-                                  {.multiplier=1, .idx_image=1},
-                                  {.multiplier=5, .idx_image=0},
-                                  {.multiplier=10, .idx_image=2},
-                                  {.multiplier=20, .idx_image=0},
-                                  {.multiplier=30, .idx_image=0},
-                                  {.multiplier=40, .idx_image=0},
-                                  {.multiplier=50, .idx_image=0},
-                                  {.multiplier=100, .idx_image=3},
-                                  {.multiplier=500, .idx_image=0},
-                                  {.multiplier=1000, .idx_image=4}
-                                };
 
 void Pendant::setAxisEncoder(long newVal){
     if(newVal){
@@ -88,12 +76,12 @@ axis_code Pendant::getAxisCode(){
 
 
 void Pendant::update(){
-    setPosAxis(&output_report.pos[0]);
-    setRpm(output_report.sspeed);
-    setFeed(output_report.feedrate);
-    setSpeedOvr(output_report.sspeed_ovr);
-    setFeedOvr(output_report.feedrate_ovr);
-    setStepMultiplier(output_report.step_mul);
+    setPosAxis(&out_report.pos[0]);
+    setRpm(out_report.sspeed);
+    setFeed(out_report.feedrate);
+    setSpeedOvr(out_report.sspeed_ovr);
+    setFeedOvr(out_report.feedrate_ovr);
+    setStepMultiplier(out_report.step_mul);
 }
 
 
@@ -182,22 +170,25 @@ void Pendant::setSpeedOvr(uint16_t newSpeedOvr){
 }
 
 
-void Pendant::setStepMultiplier(uint16_t newStepMult){
-    uint16_t prevStepMultIdx = this->_stepMultIdx;
+void Pendant::setStepMultiplier(uint8_t newStepMult){
     newStepMult &= 0x0F;
     
-    for (uint8_t i=0;i<sizeof(STEP_MULT)/sizeof(STEP_MULT[0]);i++){
-        if ((newStepMult == STEP_MULT[i].multiplier) && (prevStepMultIdx != i)){
-            _stepMultIdx = i;
-            _stepMultIdxChanged = true;
-        }
+    if (_stepMultIdx){
+        _stepMultIdxChanged = _stepMultIdx != newStepMult;
+        /*if (_stepMultIdxChanged){
+            appendLog("IdxStepMult changed was=%u, now=%u\n", _stepMultIdx, newStepMult);
+        }*/
+    } else {
+        //appendLog("IdxStepMult init to --- %d\n", newStepMult);
     }
+    _stepMultIdx = newStepMult;
 }
-   
+
+
 uint8_t Pendant::getIdxStepMult(){
     return _stepMultIdx;
 }
 
-uint16_t Pendant::getValueStepMult(){
+/*uint16_t Pendant::getValueStepMult(){
     return STEP_MULT[_stepMultIdx].multiplier;
-}
+}*/
