@@ -50,11 +50,10 @@ void fsm_task(){
     #endif
     fsmScreen.trigger(cde);
   }
-
-  report_btns.release_keys();
   
   fsmButton.run_machine();
   fsmScreen.run_machine();
+  report_btns.release_keys();
 }
 
 //*********************************** Init **************************//
@@ -141,8 +140,6 @@ void State_main::on_enter(){
   #endif 
   sendToScreen ("page 0");
 
-  //in_report.btn_1 = 0;
-  //idxTargetStepMult = pendant.getIdxStepMult();
   pendant.setStepMultiplier(out_report.step_mul);
   in_report.wheel_mode = pendant.getAxisCode();
 }
