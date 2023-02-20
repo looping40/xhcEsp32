@@ -175,11 +175,6 @@ void Pendant::setStepMultiplier(uint8_t newStepMult){
     
     if (_stepMultIdx){
         _stepMultIdxChanged = _stepMultIdx != newStepMult;
-        /*if (_stepMultIdxChanged){
-            appendLog("IdxStepMult changed was=%u, now=%u\n", _stepMultIdx, newStepMult);
-        }*/
-    } else {
-        //appendLog("IdxStepMult init to --- %d\n", newStepMult);
     }
     _stepMultIdx = newStepMult;
 }
@@ -189,6 +184,3 @@ uint8_t Pendant::getIdxStepMult(){
     return _stepMultIdx;
 }
 
-/*uint16_t Pendant::getValueStepMult(){
-    return STEP_MULT[_stepMultIdx].multiplier;
-}*/

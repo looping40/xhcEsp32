@@ -139,9 +139,6 @@ void State_main::on_enter(){
   appendLog("page main\n");
   #endif 
   sendToScreen ("page 0");
-
-  pendant.setStepMultiplier(out_report.step_mul);
-  in_report.wheel_mode = pendant.getAxisCode();
 }
 
 void State_main::on_state(){
@@ -154,18 +151,23 @@ void State_main::on_state(){
   }   
 
   pendant.setStepMultiplier(out_report.step_mul);
-  idxTargetStepMult = getNextIdxStepMult(pendant.getIdxStepMult(), deltaEncRight >> 2);
+  if (!idxTargetStepMult)
+    idxTargetStepMult = pendant.getIdxStepMult();   //init
+  else
+    idxTargetStepMult = getNextIdxStepMult(idxTargetStepMult, deltaEncRight >> 2);
 
   if(idxTargetStepMult >  pendant.getIdxStepMult()){
     //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
-    if(report_btns.press(&fsmButton, BUTTON_STEP_UP))
-      appendLog("Pressing BUTTON_STEP_UP\n");
+    if(report_btns.press(&fsmButton, BUTTON_STEP_UP)){
+      appendLog("Pressed BUTTON_STEP_UP\n");
+    }
   }
 
   if (idxTargetStepMult < pendant.getIdxStepMult() ){
     //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
-    if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN))
-      appendLog("Pressing BUTTON_STEP_DOWN\n");    
+    if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN)){
+      appendLog("Pressed BUTTON_STEP_DOWN\n");
+    }
   } 
     //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
     //updateScreenStepSize(pendant.getCurStepIdx());
@@ -261,6 +263,7 @@ void State_main::update_screen(){
   }
 }
 
+
 uint8_t State_main::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
   if (!delta)
     return curIdx;
@@ -278,13 +281,14 @@ uint8_t State_main::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
       while ( (curIdx>1) && delta){
         curIdx--;
         if (STEP_MULT[curIdx].idx_image)
-          delta--;
+          delta++;
         if (!delta)
           break;
     }
 
   return curIdx;
 }
+
 
 //*********************************** Override feed **************************//
 void State_override_feed::on_enter(){

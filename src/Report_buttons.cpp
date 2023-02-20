@@ -23,7 +23,7 @@ bool Report_buttons::press(KeyCode_Button* key){
   for (uint8_t i=0; i<NB_KEYS; i++){
     if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr )){
       _keys[i].btn = key;
-      appendLog("Pressed[%u]@0x%x\n", i, key->getKeyCode());
+      appendLog("Pressed[%u]@0x%.2x\n", i, key->getKeyCode());
       return true;
     }
   }
@@ -33,10 +33,14 @@ bool Report_buttons::press(KeyCode_Button* key){
 
 bool Report_buttons::press(Fsm_Button* fsmKey, uint8_t keyCode){
  for (uint8_t i=0; i<NB_KEYS; i++){
-    if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr)){
+    if (fsmKey == _keys[i].fsmBtn){ //Same key already pressed
+      break;                        //do not take the second slot but exit
+    }
+
+    if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr) ){
       _keys[i].fsmBtn = fsmKey;
       fsmKey->press(keyCode);
-      appendLog("Pressed[%u]@0x%x\n",i , fsmKey->getKeyCode());
+      appendLog("Pressed[%u]@0x%.2x\n",i , fsmKey->getKeyCode());
       return true;
     }
  }
@@ -48,7 +52,7 @@ bool Report_buttons::release(KeyCode_Button* key){
   for (uint8_t i=0; i<NB_KEYS; i++){
     if (_keys[i].btn == key){
       _keys[i].btn = nullptr;
-      appendLog("Release[%u]@0x%x\n", i, key->getKeyCode());
+      appendLog("Release[%u]@0x%.2x\n", i, key->getKeyCode());
       return true; 
     }
   }
