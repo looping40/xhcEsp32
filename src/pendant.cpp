@@ -5,7 +5,7 @@
 Pendant pendant;
 
 
-void Pendant::setAxisEncoder(long newVal){
+void Pendant::setAxisFromEncoder(long newVal){
     if(newVal){
         curAxis += newVal;
         if(curAxis < 0){
@@ -24,11 +24,11 @@ uint8_t Pendant::getCurAxisIdx() {
 }
 
 
-void Pendant::setAxis(axis_code newCode){
-    if ( newCode == axis_code::Axis_Speed){
+void Pendant::setAxis(wheel_mode_t newCode){
+    if ( newCode == wheel_mode_t::ADJ_SPINDLE){
         curAxis = 5 << 2;
         axisChanged = true;
-    } else if ( newCode == axis_code::Axis_Feed){
+    } else if ( newCode == wheel_mode_t::ADJ_FEED){
         curAxis = 6 << 2;
         axisChanged = true;
     } else
@@ -36,39 +36,39 @@ void Pendant::setAxis(axis_code newCode){
 }
 
 
-axis_code Pendant::getAxisCode(){
-    axis_code res;
+wheel_mode_t Pendant::getAxisCode(){
+    wheel_mode_t res;
     switch (curAxis >> 2){
         case 0:
-            res = axis_code::Axis_Off;
+            res = wheel_mode_t::STATE_OFF;
             break;
 
         case 1:
-            res = axis_code::Axis_X;
+            res = wheel_mode_t::X_DIR;
             break;
             
         case 2:
-            res = axis_code::Axis_Y;
+            res = wheel_mode_t::Y_DIR;
             break;
             
         case 3:
-            res = axis_code::Axis_Z;
+            res = wheel_mode_t::Z_DIR;
             break;
             
         case 4:
-            res = axis_code::Axis_A;
+            res = wheel_mode_t::A_DIR;
             break;
             
         case 5:
-            res = axis_code::Axis_Speed;
+            res = wheel_mode_t::ADJ_SPINDLE;
             break;
             
         case 6:
-            res = axis_code::Axis_Feed;
+            res = wheel_mode_t::ADJ_FEED;
             break;
         
         default:
-            res = axis_code::Axis_Off;
+            res = wheel_mode_t::STATE_OFF;
     }
 
     return res;

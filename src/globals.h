@@ -70,8 +70,24 @@ typedef struct {
   uint16_t multiplier;
   uint8_t idx_image;
 }stepIdx_t;
-
 extern const stepIdx_t STEP_MULT[11];
+
+
+enum wheel_mode_t {
+  STATE_OFF   = 0x00,  // off state
+  X_DIR       = 0x11,  // X direction for hand-wheel
+  Y_DIR       = 0x12,  // Y direction for hand-wheel
+  Z_DIR       = 0x13,  // Z direction for hand-wheel
+  ADJ_SPINDLE = 0x15,  // adjust Spindle speed
+  ADJ_FEED    = 0x14,  // adjust Feedrate speed
+  A_DIR       = 0x18,  // A direction for hand-wheel ( used X axis )
+};
+
+typedef struct{
+  //axis_code_t axis_code;
+  wheel_mode_t wheel_mode;
+} axis_t;
+
 
 typedef struct{
   uint16_t p_int;

@@ -142,7 +142,7 @@ void State_main::on_enter(){
 }
 
 void State_main::on_state(){
-  pendant.setAxisEncoder(deltaEncLeft);
+  pendant.setAxisFromEncoder(deltaEncLeft);
   if(pendant.getAxisChanged()){
     in_report.wheel_mode = pendant.getAxisCode();
     appendLog("wheelMode is now: %u\n", in_report.wheel_mode);
@@ -150,6 +150,7 @@ void State_main::on_state(){
     //updateScreenAxis(pendant.getCurAxisIdx());
   }   
 
+  //Manage step multiplier
   pendant.setStepMultiplier(out_report.step_mul);
   if (!idxTargetStepMult)
     idxTargetStepMult = pendant.getIdxStepMult();   //init
@@ -290,6 +291,10 @@ uint8_t State_main::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
 }
 
 
+uint8_t State_main::getNextIdxAxis(uint8_t curIdx, int8_t delta){
+  
+}
+
 //*********************************** Override feed **************************//
 void State_override_feed::on_enter(){
   //isBtReady[en_Bleu] = false;
@@ -301,7 +306,7 @@ void State_override_feed::on_enter(){
   sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
   sendToScreen ("feed.val=" + String(pendant.getFeed()));
 
-  in_report.wheel_mode = wheel_mode::ADJ_FEED;
+  in_report.wheel_mode = wheel_mode_t::ADJ_FEED;
 }
 
 
@@ -343,7 +348,7 @@ void State_override_spindle::on_enter(){
   sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));
   sendToScreen ("rpm.val=" + String(pendant.getRpm()));
   
-  in_report.wheel_mode = wheel_mode::ADJ_SPINDLE;
+  in_report.wheel_mode = wheel_mode_t::ADJ_SPINDLE;
 }
 
 void State_override_spindle::on_state(){
