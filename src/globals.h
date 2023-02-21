@@ -7,6 +7,8 @@
 #include "USBHID_HXC04.h"
 #include "Report_buttons.h"
 
+#define QUADRA_TO_STEP(a)  (a >> 2)
+#define STEP_TO_QUADRA(a)  (a << 2)
 
 extern String COORD_SYS[9];
 extern const String AXIS[5];
@@ -83,10 +85,7 @@ enum wheel_mode_t {
   A_DIR       = 0x18,  // A direction for hand-wheel ( used X axis )
 };
 
-typedef struct{
-  //axis_code_t axis_code;
-  wheel_mode_t wheel_mode;
-} axis_t;
+extern const wheel_mode_t AXIS_CODE[7];
 
 
 typedef struct{

@@ -127,23 +127,28 @@ void loop() {
     }
 
     if (receivedChar == '+'){
-      appendLog("Simu EncRight +4\n");
+      appendLog("Simu EncLeft +4\n");
       deltaEncLeft = 4;
     }
 
     if (receivedChar == '-'){
-      appendLog("Simu EncRight -4\n");
+      appendLog("Simu EncLeft -4\n");
       deltaEncLeft = -4;
     }
 
     if (receivedChar == '9'){
-      appendLog("Simu EncRight +8\n");
+      appendLog("Simu EncLeft +8\n");
       deltaEncLeft = 8;
     }
 
     if (receivedChar == '*'){
-      appendLog("Simu EncRight -8\n");
+      appendLog("Simu EncLeft -8\n");
       deltaEncLeft = -8;
+    }
+    
+    if (receivedChar == '.'){
+      appendLog("Simu deltaWheel 4\n");
+      deltaWheel = 4;
     }
   }
 

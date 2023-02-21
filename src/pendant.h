@@ -34,10 +34,10 @@ typedef struct {
 class Pendant {  
   public:
     void setAxisFromEncoder( long newVal);
-    void setAxis(wheel_mode_t newCode);
-    wheel_mode_t getAxisCode();
-    uint8_t getCurAxisIdx();
-    bool getAxisChanged() {return axisChanged;};
+    void setAxisFromCode(wheel_mode_t newCode);
+    wheel_mode_t getCurAxisCode();
+    uint8_t getIdxCurAxis();
+    bool getCurAxisChanged() {return curAxisChanged;};
 
     void setStepMultiplier(uint8_t newStepMult);
     uint8_t getIdxStepMult();
@@ -66,8 +66,8 @@ class Pendant {
     void setSpeedOvr(uint16_t newSpeedOvr);
 
   private:
-    int8_t curAxis = 0;         //value is << 2 , due to encoder steps 
-    bool axisChanged = false;
+    int8_t curIdxAxis = 0;         //value is << 2 , due to encoder steps 
+    bool curAxisChanged = false;
 
     posAxis_t curPosAxis[6];
     bool posAxisChanged[6];

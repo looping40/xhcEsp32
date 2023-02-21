@@ -6,72 +6,42 @@ Pendant pendant;
 
 
 void Pendant::setAxisFromEncoder(long newVal){
-    if(newVal){
-        curAxis += newVal;
-        if(curAxis < 0){
-            curAxis = 0;  
-        }else if (curAxis > 12){
-            curAxis = 12;
-        }
-        axisChanged = true;
+    curAxisChanged = (curIdxAxis != newVal);
+    
+    curIdxAxis = newVal;
+    if(curIdxAxis < 0){
+        curIdxAxis = 0;  
+    }else if (curIdxAxis > STEP_TO_QUADRA( 6 )) { //24){
+        curIdxAxis = STEP_TO_QUADRA( 6 );  //24
     }
 }
 
 
-uint8_t Pendant::getCurAxisIdx() {
-    axisChanged = false; 
-    return curAxis >> 2;
+uint8_t Pendant::getIdxCurAxis() {
+    curAxisChanged = false;
+    return curIdxAxis;
 }
 
 
-void Pendant::setAxis(wheel_mode_t newCode){
+void Pendant::setAxisFromCode(wheel_mode_t newCode){
     if ( newCode == wheel_mode_t::ADJ_SPINDLE){
-        curAxis = 5 << 2;
-        axisChanged = true;
+        curIdxAxis = STEP_TO_QUADRA( 5 );
+        curAxisChanged = true;
     } else if ( newCode == wheel_mode_t::ADJ_FEED){
-        curAxis = 6 << 2;
-        axisChanged = true;
+        curIdxAxis = STEP_TO_QUADRA( 6 );
+        curAxisChanged = true;
     } else
         appendLog("Error setting axis\n");
 }
 
 
-wheel_mode_t Pendant::getAxisCode(){
-    wheel_mode_t res;
-    switch (curAxis >> 2){
-        case 0:
-            res = wheel_mode_t::STATE_OFF;
-            break;
-
-        case 1:
-            res = wheel_mode_t::X_DIR;
-            break;
-            
-        case 2:
-            res = wheel_mode_t::Y_DIR;
-            break;
-            
-        case 3:
-            res = wheel_mode_t::Z_DIR;
-            break;
-            
-        case 4:
-            res = wheel_mode_t::A_DIR;
-            break;
-            
-        case 5:
-            res = wheel_mode_t::ADJ_SPINDLE;
-            break;
-            
-        case 6:
-            res = wheel_mode_t::ADJ_FEED;
-            break;
-        
-        default:
-            res = wheel_mode_t::STATE_OFF;
+wheel_mode_t Pendant::getCurAxisCode(){
+    uint8_t idx = QUADRA_TO_STEP(curIdxAxis);
+    if (idx <= 6){
+        return AXIS_CODE[idx];
+    } else {
+        return wheel_mode_t::STATE_OFF;
     }
-
-    return res;
 }
 
 

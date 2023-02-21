@@ -17,6 +17,15 @@ const stepIdx_t STEP_MULT[11] = { {.multiplier=0, .idx_image=0},
                                   {.multiplier=1000, .idx_image=4}
                                 };
 
+const wheel_mode_t AXIS_CODE[7] = {wheel_mode_t::STATE_OFF, 
+                                  wheel_mode_t::X_DIR,
+                                  wheel_mode_t::Y_DIR,
+                                  wheel_mode_t::Z_DIR,
+                                  wheel_mode_t::ADJ_SPINDLE,
+                                  wheel_mode_t::ADJ_FEED,
+                                  wheel_mode_t::A_DIR
+                                };
+
 long deltaWheel = 0;
 long deltaEncLeft = 0;
 long deltaEncRight = 0;

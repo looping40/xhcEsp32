@@ -142,20 +142,16 @@ void State_main::on_enter(){
 }
 
 void State_main::on_state(){
-  pendant.setAxisFromEncoder(deltaEncLeft);
-  if(pendant.getAxisChanged()){
-    in_report.wheel_mode = pendant.getAxisCode();
-    appendLog("wheelMode is now: %u\n", in_report.wheel_mode);
-    //sendToScreen ("p0.pic=" + pendant.getCurAxisCode() + 9);
-    //updateScreenAxis(pendant.getCurAxisIdx());
-  }   
+  //Manage axis selection
+  pendant.setAxisFromEncoder(getNextIdxAxis(pendant.getIdxCurAxis(), deltaEncLeft));
+  in_report.wheel_mode = pendant.getCurAxisCode();
 
   //Manage step multiplier
   pendant.setStepMultiplier(out_report.step_mul);
   if (!idxTargetStepMult)
     idxTargetStepMult = pendant.getIdxStepMult();   //init
   else
-    idxTargetStepMult = getNextIdxStepMult(idxTargetStepMult, deltaEncRight >> 2);
+    idxTargetStepMult = getNextIdxStepMult(idxTargetStepMult, QUADRA_TO_STEP(deltaEncRight));
 
   if(idxTargetStepMult >  pendant.getIdxStepMult()){
     //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
@@ -170,11 +166,8 @@ void State_main::on_state(){
       appendLog("Pressed BUTTON_STEP_DOWN\n");
     }
   } 
-    //sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14)); 
-    //updateScreenStepSize(pendant.getCurStepIdx());
-  //}
 
-  in_report.wheel = deltaWheel >> 2;
+  in_report.wheel = deltaWheel;
 
   if (btBleu.pressed()){
     appendLog("requesting OVERRIDE_FEED\n");
@@ -186,7 +179,7 @@ void State_main::on_state(){
     appendLog("requesting HOME_AXIS\n");
     fsm_cde.set(CDE_HOME_AXIS);
   } else if (btPad2.pressed()){
-    if (pendant.getCurAxisIdx()){
+    if (pendant.getIdxCurAxis()){
       appendLog("requesting TOUCHOFF_AXIS\n");
       fsm_cde.set(CDE_TOUCHOFF_AXIS);
     }else{
@@ -212,8 +205,9 @@ void State_main::on_state(){
 
 
 void State_main::update_screen(){
-  if (pendant.getAxisChanged()){
-    sendToScreen ("p0.pic=" + String(pendant.getCurAxisIdx() + 9));  
+  if (pendant.getCurAxisChanged()){
+    sendToScreen ("p0.pic=" + String(pendant.getIdxCurAxis() + 9));
+    //appendLog("curIdxAxis is now %u\n", pendant.getIdxCurAxis());
   }
 
   if (pendant.getIdxStepMult()){  //when 0 -> step not supported
@@ -278,13 +272,13 @@ uint8_t State_main::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
         break;
     }
 
-    if (delta < 0)
-      while ( (curIdx>1) && delta){
-        curIdx--;
-        if (STEP_MULT[curIdx].idx_image)
-          delta++;
-        if (!delta)
-          break;
+  if (delta < 0)
+    while ( (curIdx>1) && delta){
+      curIdx--;
+      if (STEP_MULT[curIdx].idx_image)
+        delta++;
+      if (!delta)
+        break;
     }
 
   return curIdx;
@@ -292,8 +286,30 @@ uint8_t State_main::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
 
 
 uint8_t State_main::getNextIdxAxis(uint8_t curIdx, int8_t delta){
-  
+  if (!delta)
+    return curIdx;
+    
+  if (delta > 0){
+    while (( curIdx < STEP_TO_QUADRA(sizeof(AXIS_CODE)/sizeof(AXIS_CODE[0]))-1) && (delta>0)){
+      curIdx += 4;
+      if ((AXIS_CODE[ QUADRA_TO_STEP(curIdx)] != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[QUADRA_TO_STEP(curIdx)] != wheel_mode_t::ADJ_FEED))
+        delta -= 4;
+    }
+    //appendLog("+curIdx=%u\n", curIdx);
+  }
+
+  if (delta < 0){
+    while ( (curIdx>=4) && (delta < 0)){
+      curIdx -= 4;
+      if ((AXIS_CODE[QUADRA_TO_STEP(curIdx)] != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[QUADRA_TO_STEP(curIdx)] != wheel_mode_t::ADJ_FEED))
+        delta += 4;
+    }
+    //appendLog("-curIdx=%u\n", curIdx);
+  }
+
+  return curIdx;
 }
+
 
 //*********************************** Override feed **************************//
 void State_override_feed::on_enter(){
