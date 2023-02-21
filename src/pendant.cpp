@@ -5,7 +5,7 @@
 Pendant pendant;
 
 
-void Pendant::setAxisEncoder(long newVal){
+void Pendant::setAxisFromEncoder(long newVal){
     if(newVal){
         curAxis += newVal;
         if(curAxis < 0){

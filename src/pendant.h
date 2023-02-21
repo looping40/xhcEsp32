@@ -14,19 +14,6 @@ enum axis_code {
    Axis_Speed = 0x15,
 };
 
-/*#define KBD_STOP         0x16
-#define KBD_GOTO_ZERO    0x01
-#define KBD_START_PAUSE  0x02
-#define KBD_REWIND       0x03
-#define KBD_PROBE_Z      0x04
-#define KBD_SPINDLE      0x0C
-#define KBD_1_DEMI       0x06
-#define KBD_SAFE_Z       0x08
-#define KBD_HOME         0x09
-
-#define KBD_STEPSIZE_UP  0x0D
-#define KBD_STEPSIZE_DWN 0x19*/
-
 #define BUTTON_GOTO_ZERO   0x01
 #define BUTTON_START_PAUSE 0x02
 #define BUTTON_REWIND      0x03
@@ -48,9 +35,6 @@ enum axis_code {
 #define BUTTON_RESET       0x14
 
 
-
-
-
 typedef struct {
   int16_t p_int;
   int16_t p_frac;
@@ -59,7 +43,7 @@ typedef struct {
 
 class Pendant {  
   public:
-    void setAxisEncoder( long newVal);
+    void setAxisFromEncoder( long newVal);
     void setAxis(axis_code newCode);
     axis_code getAxisCode();
     uint8_t getCurAxisIdx();

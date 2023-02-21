@@ -128,22 +128,22 @@ void loop() {
 
     if (receivedChar == '+'){
       appendLog("Simu EncRight +4\n");
-      deltaEncRight = 4;
+      deltaEncLeft = 4;
     }
 
     if (receivedChar == '-'){
       appendLog("Simu EncRight -4\n");
-      deltaEncRight = -4;
+      deltaEncLeft = -4;
     }
 
     if (receivedChar == '9'){
       appendLog("Simu EncRight +8\n");
-      deltaEncRight = 8;
+      deltaEncLeft = 8;
     }
 
     if (receivedChar == '*'){
       appendLog("Simu EncRight -8\n");
-      deltaEncRight = -8;
+      deltaEncLeft = -8;
     }
   }
 

@@ -75,8 +75,9 @@ public:
 
 class State_main: public State_xhc04{
   private:
-  int idxTargetStepMult;
+  uint8_t idxTargetStepMult;
   uint8_t getNextIdxStepMult(uint8_t curIdx, int8_t delta);
+  uint8_t getNextIdxAxis(uint8_t curIdx, int8_t delta);
 public:
     void on_enter();
     void on_state();
