@@ -27,7 +27,7 @@ private:
 public:
   Report_buttons();
   
-  bool press(KeyCode_Button* key);
+  bool press(KeyCode_Button* key, uint8_t keyCode);
   bool press(Fsm_Button* fsmKey, uint8_t keyCode);
   
   bool release(KeyCode_Button* key);

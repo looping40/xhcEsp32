@@ -84,7 +84,6 @@ posAxis_t Pendant::getAxisPos(uint8_t idxAxis){
 }
 
 
-
 int Pendant::getRpm(){
     rpmChanged = true;
     return curRpm;

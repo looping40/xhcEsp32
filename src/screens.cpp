@@ -159,7 +159,6 @@ void State_main::on_state(){
       appendLog("Pressed BUTTON_STEP_UP\n");
     }
   }
-
   if (idxTargetStepMult < pendant.getIdxStepMult() ){
     //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
     if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN)){
@@ -167,6 +166,7 @@ void State_main::on_state(){
     }
   } 
 
+  //Manage wheel
   in_report.wheel = deltaWheel;
 
   if (btBleu.pressed()){
@@ -175,10 +175,14 @@ void State_main::on_state(){
   } else if (btJaune.pressed()){
     appendLog("requesting OVERRIDE_SPINDLE\n");
     fsm_cde.set(CDE_OVERRIDE_SPINDLE);
-  } else if (btPad1.pressed()){
+  } 
+  
+  if (btPad1.pressed()){
     appendLog("requesting HOME_AXIS\n");
     fsm_cde.set(CDE_HOME_AXIS);
-  } else if (btPad2.pressed()){
+  } 
+  
+  if (btPad2.pressed()){
     if (pendant.getIdxCurAxis()){
       appendLog("requesting TOUCHOFF_AXIS\n");
       fsm_cde.set(CDE_TOUCHOFF_AXIS);
@@ -191,15 +195,13 @@ void State_main::on_state(){
   }
   
   if (btPad3.pressed()){
-    appendLog("Pressing button KBD_START_PAUSE\n");
-    btPad3.setKeyCode(BUTTON_START_PAUSE);
-    report_btns.press(&btPad3);
+    appendLog("Pressing button BUTTON_START_PAUSE\n");
+    report_btns.press(&btPad3, BUTTON_START_PAUSE);
   }
   
   if (btPad4.pressed()){
-    appendLog("Pressing button KBD_HOME\n");
-    btPad4.setKeyCode(BUTTON_HOME);
-    report_btns.press(&btPad4);
+    appendLog("Pressing button BUTTON_HOME\n");
+    report_btns.press(&btPad4, BUTTON_HOME);
   }
 }
 
@@ -435,23 +437,48 @@ void State_home_axis::on_state(){
       sendToScreen ("r" + String(i) + ".val=0");
     }
     
-    cfg.home_axis += deltaEncLeft;
+    idxCurAxis += deltaEncLeft;
     
-    if (cfg.home_axis < 0 ){
-        cfg.home_axis = 0;
-    }else if (cfg.home_axis > MAX_CUR_AXIS){
-      cfg.home_axis = MAX_CUR_AXIS;
+    if (idxCurAxis < 0 ){
+        idxCurAxis = 0;
+    }else if (idxCurAxis > STEP_TO_QUADRA(4)){
+      idxCurAxis = STEP_TO_QUADRA(4);
     }
-    sendToScreen ("r" + String(cfg.home_axis >> 2) + ".val=1");
+    sendToScreen ("r" + String(QUADRA_TO_STEP(idxCurAxis)) + ".val=1");
   }
 
   if(btEncLeft.pressed()){
-    //isBtReady[en_EncLeft] = false; 
     #ifdef printDbg
-    Serial.println("Call home axis on " + String(cfg.home_axis >> 2));
+    Serial.println("Call home axis on " + String(QUADRA_TO_STEP(idxAxis)));
     #endif
     
-    //TODO:  **request homing
+    //request homing
+    switch(QUADRA_TO_STEP(idxCurAxis)){
+      case 0:
+        report_btns.press(&btEncLeft, BUTTON_HOME);
+        appendLog("HOME AXIS All requested\n");
+        break;
+
+      case 1:
+        report_btns.press(&btEncLeft, BUTTON_HOME_X);
+        appendLog("HOME AXIS X requested\n");
+        break;
+
+      case 2:
+        report_btns.press(&btEncLeft, BUTTON_HOME_Y);
+        appendLog("HOME AXIS Y requested\n");
+        break;
+
+      case 3:
+        report_btns.press(&btEncLeft, BUTTON_HOME_Z);
+        appendLog("HOME AXIS Z requested\n");
+        break;
+
+      case 4:
+        appendLog("HOME AXIS A requested\n");
+        report_btns.press(&btEncLeft, BUTTON_HOME_A);
+        break;
+    }    
   }
 
   /*if(btEncLeft.released() && !isBtReady[en_EncLeft]){

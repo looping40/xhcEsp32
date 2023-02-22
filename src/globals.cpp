@@ -44,8 +44,8 @@ KeyCode_Button btPad2(2);
 KeyCode_Button btPad3(3);
 KeyCode_Button btPad4(4);
 
-Button btEncLeft(18);
-Button btEncRight(19);
+KeyCode_Button btEncLeft(18);
+KeyCode_Button btEncRight(19);
 
 Report_buttons report_btns;
 

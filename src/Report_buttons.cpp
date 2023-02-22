@@ -19,7 +19,9 @@ uint8_t KeyCode_Button::getKeyCode(){
 Report_buttons::Report_buttons(){}
 
 
-bool Report_buttons::press(KeyCode_Button* key){
+bool Report_buttons::press(KeyCode_Button* key, uint8_t keyCode){
+  key->setKeyCode(keyCode);
+
   for (uint8_t i=0; i<NB_KEYS; i++){
     if ((_keys[i].btn == nullptr) && (_keys[i].fsmBtn == nullptr )){
       _keys[i].btn = key;

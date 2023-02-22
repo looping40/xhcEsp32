@@ -31,12 +31,13 @@ extern KeyCode_Button btPad2;
 extern KeyCode_Button btPad3;
 extern KeyCode_Button btPad4;
 
+extern KeyCode_Button btEncLeft;
+extern KeyCode_Button btEncRight;
+
 extern Fsm_Button fsmButton;
 
 extern Report_buttons report_btns;
 
-extern Button btEncLeft;
-extern Button btEncRight;
 
 extern Encoder encWheel;
 extern Encoder encLeft;
