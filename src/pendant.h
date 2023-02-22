@@ -4,8 +4,8 @@
 #include "globals.h"
 
 
-#define BUTTON_GOTO_ZERO   0x01
-#define BUTTON_START_PAUSE 0x02
+#define BUTTON_START_PAUSE 0x01
+#define BUTTON_GOTO_ZERO   0x02
 #define BUTTON_REWIND      0x03
 #define BUTTON_PROBE_Z     0x04
 #define BUTTON_MACRO_3     0x05
@@ -27,7 +27,6 @@
 #define BUTTON_HOME_Y      0x16
 #define BUTTON_HOME_Z      0x17
 #define BUTTON_HOME_A      0x18
-
 #define BUTTON_ZERO_X      0x19
 #define BUTTON_ZERO_Y      0x1A
 #define BUTTON_ZERO_Z      0x1B

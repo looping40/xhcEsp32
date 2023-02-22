@@ -449,7 +449,7 @@ void State_home_axis::on_state(){
 
   if(btEncLeft.pressed()){
     #ifdef printDbg
-    Serial.println("Call home axis on " + String(QUADRA_TO_STEP(idxAxis)));
+    appendLog("Call home axis on %u\n" + QUADRA_TO_STEP(idxAxis));
     #endif
     
     //request homing
@@ -481,27 +481,16 @@ void State_home_axis::on_state(){
     }    
   }
 
-  /*if(btEncLeft.released() && !isBtReady[en_EncLeft]){
-     isBtReady[en_EncLeft] = true; 
+  if (btPad1.pressed()){
+    //res = bt_Cancel;
+    fsm_cde.set(CDE_MAIN); 
   }
 
-  if (btPad1.released()){
-    isBtReady[en_Pad1] = true;
-    //Serial.println("ready");
-  }*/
-
-  //if(isBtReady[en_Pad1]){
-    if (btPad1.pressed()){
-      //res = bt_Cancel;
-      fsm_cde.set(CDE_MAIN); 
-    }
-
-    if (btVert.pressed()){
-      //res = bt_Ok;
-      //TODO:
-      fsm_cde.set(CDE_MAIN); 
-    }
-  //}  
+  if (btVert.pressed()){
+    //res = bt_Ok;
+    //TODO:
+    fsm_cde.set(CDE_MAIN); 
+  }
 }
 
 void State_home_axis::update_screen(){
@@ -517,16 +506,8 @@ void State_touchOff_axis::on_enter(){
   appendLog("page TOUCH OFF AXIS\n");
   #endif
   sendToScreen ("page 3");
-  sendToScreen ("p0.pic=" + String((cfg.curAxis >> 2) + 9));  
-  sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14));
-  sendToScreen ("t1.txt=\"" + AXIS[cfg.curAxis >> 2] + ":\"");
-  sendToScreen ("t6.txt=\"" + AXIS[cfg.curAxis >> 2] + ":\"");
-  sendToScreen ("t5.txt=\"" + COORD_SYS[cfg.curCoordSys >> 2] + "\"");   
-  sendToScreen ("n0.val=" + String((int)(cfg.offset[(cfg.curAxis >> 2)-1]/4))); 
-  int fract = abs(fmod(cfg.offset[(cfg.curAxis >> 2)-1]/4,1)*1000);
-  sendToScreen ("n1.val=" + String(fract));
-  
-  switch (cfg.curAxis >> 2){
+
+  /*switch (in_report.wheel_mode){
     case 1:
       sendToScreen ("t1.pco=63488");
       break;
@@ -538,105 +519,55 @@ void State_touchOff_axis::on_enter(){
     case 3:
       sendToScreen ("t1.pco=31");
       break;
-  }
+  }*/
 }
 
 void State_touchOff_axis::on_state(){
-  int8_t detaCoord = 0;
-  /*if (btPad3.pressed()) {
-    if( isBtReady[en_Pad3]){
-      detaCoord = -1;
-      isBtReady[en_Pad3] = false;
+  if (deltaEncLeft) {
+    for(int i=0;i<5;i++){
+      sendToScreen ("r" + String(i) + ".val=0");
     }
-  }else{
-    isBtReady[en_Pad3] = true;
-  }
-
-  if (btPad4.pressed()) {
-    if( isBtReady[en_Pad4]){
-      detaCoord = 1;
-      isBtReady[en_Pad4] = false;
+    
+    idxCurAxis += deltaEncLeft;
+    
+    if (idxCurAxis < 0 ){
+        idxCurAxis = 0;
+    }else if (idxCurAxis > STEP_TO_QUADRA(4)){
+      idxCurAxis = STEP_TO_QUADRA(4);
     }
-  }else{
-    isBtReady[en_Pad4] = true;
-  }*/
-
-  if( btPad3.pressed()){
-      detaCoord = -1;
-  }
-
-  if( btPad4.pressed()){
-      detaCoord = 1;
-  }
-
-  if(detaCoord){
-    cfg.curCoordSys += detaCoord;
-    if(cfg.curCoordSys < 0){
-      cfg.curCoordSys = 0;  
-    }else if (cfg.curCoordSys > MAX_CUR_COORD){
-      cfg.curCoordSys = MAX_CUR_COORD;
-    }
-    sendToScreen ("t5.txt=\"" + COORD_SYS[cfg.curCoordSys] + "\"");
-  }
-
-  if(deltaEncRight){
-    cfg.curStepSize += deltaEncRight;
-    if(cfg.curStepSize < 0){
-      cfg.curStepSize = 0;  
-    }else if (cfg.curStepSize > MAX_CUR_STEP){
-      cfg.curStepSize = MAX_CUR_STEP;
-    }
-    sendToScreen ("p1.pic=" + String((cfg.curStepSize >> 2) + 14));    
-  }
-
-  if (deltaWheel) {
-      cfg.offset[(cfg.curAxis >> 2)-1] += deltaWheel * STEPS[cfg.curStepSize >> 2];
-      int fract = abs(fmod(cfg.offset[(cfg.curAxis >> 2)-1]/4,1)*1000);     
-      sendToScreen ("n0.val=" + String((int)(cfg.offset[(cfg.curAxis >> 2)-1]/4))); 
-      sendToScreen ("n1.val=" + String(fract));
-      #ifdef printDbg
-      Serial.print("Offset:");
-      Serial.println(cfg.offset[(cfg.curAxis >> 2)-1] / 4);
-      #endif      
+    sendToScreen ("r" + String(QUADRA_TO_STEP(idxCurAxis)) + ".val=1");
+    in_report.wheel_mode = idxCurAxis;
   }
 
   if(btEncLeft.pressed()){
-    //isBtReady[en_EncLeft] = false; 
     #ifdef printDbg
-    Serial.println("Call touchoff on " + String(cfg.home_axis >> 2) + " with " + String(cfg.offset[(cfg.curAxis >> 2)-1] / 4));
+    appendLog("Call touchoff on axis %u\n" + idxCurAxis);
     #endif
     
-    //TODO:  **request touchoff for current axis
+    //Request touchoff for current axis
+    report_btns.press(&btEncLeft, BUTTON_ZERO);
   }
 
-  /*if(btEncLeft.released() && !isBtReady[en_EncLeft]){
-     isBtReady[en_EncLeft] = true; 
+  if (btPad2.pressed()){
+    //res = bt_Cancel;
+    fsm_cde.set(CDE_MAIN); 
   }
 
-  if (btPad2.released()){
-      isBtReady[en_Pad2] = true;
-      //Serial.println("ready");
-    }*/
-
-    //if(isBtReady[en_Pad2]){
-      if (btPad2.pressed()){
-        //res = bt_Cancel;
-        fsm_cde.set(CDE_MAIN); 
-      }
-  
-      if (btVert.pressed()){
-        //res = bt_Ok;
-        //TODO:
-        fsm_cde.set(CDE_MAIN); 
-      }
-    //}
+  if (btVert.pressed()){
+    //res = bt_Ok;
+    //TODO:
+    fsm_cde.set(CDE_MAIN); 
+  }
 }
+
 
 void State_touchOff_axis::update_screen(){
   #ifdef DBG_FSM
   //appendLog("- touchOff_axis::update_screen\n");
   #endif 
 };
+
+
 //*********************************** Cde_fsm **************************//
 cde_fsm Cde_fsm::get(){
   if (getIdx == setIdx){

@@ -85,6 +85,8 @@ public:
 
 
 class State_touchOff_axis: public State_xhc04{
+private:
+  int8_t idxCurAxis;
 public:
     void on_enter();
     void on_state();
