@@ -96,14 +96,24 @@ void loop() {
   oldWheelPos = newWheel;
 
   long newEncLeft = encLeft.read();
-  deltaEncLeft = newEncLeft - oldEncLeft;
+  accEncLeft = newEncLeft - oldEncLeft;
   oldEncLeft = newEncLeft;
+  deltaEncLeft = accEncLeft / 4;
+  accEncLeft %= accEncLeft;
 
   long newEncRight = encRight.read();
   deltaEncRight = newEncRight - oldEncRight;
   oldEncRight = newEncRight;
 
-  
+  if (deltaEncLeft)
+    appendLog("deltaEncLeft:%d acc:%d new:%d\n", deltaEncLeft, accEncLeft, newEncLeft);
+
+  if (deltaEncRight)
+    appendLog("deltaEncRight:%d %d\n", deltaEncRight, newEncRight);
+    
+  if (deltaWheel)
+    appendLog("deltaWheel:%d %d\n", deltaWheel, newWheel);
+
   //For debugging purpose
   if (Serial.available() > 0) {
     receivedChar = Serial.read();

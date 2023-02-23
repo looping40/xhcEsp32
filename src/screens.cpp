@@ -208,7 +208,7 @@ void State_main::on_state(){
 
 void State_main::update_screen(){
   if (pendant.getCurAxisChanged()){
-    sendToScreen ("p0.pic=" + String(pendant.getIdxCurAxis() + 9));
+    sendToScreen ("p0.pic=" + String(AXIS_CODE[ pendant.getIdxCurAxis()].idx_image + 9));
     //appendLog("curIdxAxis is now %u\n", pendant.getIdxCurAxis());
   }
 
@@ -292,19 +292,19 @@ uint8_t State_main::getNextIdxAxis(uint8_t curIdx, int8_t delta){
     return curIdx;
     
   if (delta > 0){
-    while (( curIdx < STEP_TO_QUADRA(sizeof(AXIS_CODE)/sizeof(AXIS_CODE[0]))-1) && (delta>0)){
-      curIdx += 4;
-      if ((AXIS_CODE[ QUADRA_TO_STEP(curIdx)] != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[QUADRA_TO_STEP(curIdx)] != wheel_mode_t::ADJ_FEED))
-        delta -= 4;
+    while (( curIdx < (sizeof(AXIS_CODE)/sizeof(AXIS_CODE[0]))-1) && (delta>0)){
+      curIdx++;
+      if ((AXIS_CODE[ curIdx].wheel_mode != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_FEED))
+        delta--;
     }
     //appendLog("+curIdx=%u\n", curIdx);
   }
 
   if (delta < 0){
-    while ( (curIdx>=4) && (delta < 0)){
-      curIdx -= 4;
-      if ((AXIS_CODE[QUADRA_TO_STEP(curIdx)] != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[QUADRA_TO_STEP(curIdx)] != wheel_mode_t::ADJ_FEED))
-        delta += 4;
+    while ( (curIdx>=1) && (delta < 0)){
+      curIdx--;
+      if ((AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_FEED))
+        delta++;
     }
     //appendLog("-curIdx=%u\n", curIdx);
   }

@@ -36,9 +36,8 @@ void Pendant::setAxisFromCode(wheel_mode_t newCode){
 
 
 wheel_mode_t Pendant::getCurAxisCode(){
-    uint8_t idx = QUADRA_TO_STEP(curIdxAxis);
-    if (idx <= 6){
-        return AXIS_CODE[idx];
+    if (curIdxAxis <= 6){
+        return AXIS_CODE[curIdxAxis].wheel_mode;
     } else {
         return wheel_mode_t::STATE_OFF;
     }

@@ -22,6 +22,10 @@ extern long oldWheelPos;
 extern long oldEncLeft;
 extern long oldEncRight;
 
+extern long accWheelPos;
+extern long accEncLeft;
+extern long accEncRight;
+
 extern KeyCode_Button btJaune; 
 extern KeyCode_Button btBleu;
 extern KeyCode_Button btVert;
@@ -75,7 +79,6 @@ typedef struct {
 }stepIdx_t;
 extern const stepIdx_t STEP_MULT[11];
 
-
 enum wheel_mode_t {
   STATE_OFF   = 0x00,  // off state
   X_DIR       = 0x11,  // X direction for hand-wheel
@@ -86,7 +89,11 @@ enum wheel_mode_t {
   A_DIR       = 0x18,  // A direction for hand-wheel ( used X axis )
 };
 
-extern const wheel_mode_t AXIS_CODE[7];
+typedef struct {
+  wheel_mode_t wheel_mode;
+  uint8_t idx_image;
+}axisCode_t;
+extern const axisCode_t AXIS_CODE[7];
 
 
 typedef struct{
@@ -125,8 +132,8 @@ extern whb0x_in_data in_report;
 
 extern USBHIDXHC04ESP32 Vendor;
 
-#define RXD2 13
-#define TXD2 17
+#define RXD2 1
+#define TXD2 2
 
 #define MY_REPORTID_IN 0x04
 #define MY_REPORTID_OUT 0x06
