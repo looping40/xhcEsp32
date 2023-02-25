@@ -9,9 +9,10 @@ Pendant pendant;
 
 
 void Pendant::setAxisFromEncoder(long newVal){
-    curAxisChanged = (curIdxAxis != newVal);
+    curAxisChanged |= (curIdxAxis != newVal);
     
     curIdxAxis = newVal;
+
     if(curIdxAxis < 0){
         curIdxAxis = 0;  
     }else if (curIdxAxis > 6 ) {
@@ -20,29 +21,61 @@ void Pendant::setAxisFromEncoder(long newVal){
 }
 
 
-uint8_t Pendant::getIdxCurAxis() {
-    curAxisChanged = false;
+uint8_t Pendant::getIdxCurAxis(bool resetChanged) {
+    if (resetChanged)
+        curAxisChanged = false;
     return curIdxAxis;
 }
 
 
-void Pendant::setAxisFromCode(wheel_mode_t newCode){
-    if ( newCode == wheel_mode_t::ADJ_SPINDLE){
-        curIdxAxis = 5;
-        curAxisChanged = true;
-    } else if ( newCode == wheel_mode_t::ADJ_FEED){
-        curIdxAxis = 6;
-        curAxisChanged = true;
-    } else
-        appendLog("Error setting axis\n");
+void Pendant::setAxisFromWheelMode(wheel_mode_t newWheelMode){
+    uint8_t newIdxAxis = getAxisIdxFromWheelMode(newWheelMode);
+    //appendLog("setAxisFromWheelMode(0x%.2X)=%u\n", newWheelMode, newIdxAxis);
+    if (newIdxAxis < 7){
+        curAxisChanged |= curIdxAxis != newIdxAxis;
+        curIdxAxis = newIdxAxis;
+    }else
+        appendLog("Error setting axis for %u\n", newWheelMode);
 }
 
 
-wheel_mode_t Pendant::getCurAxisCode(){
-    if (curIdxAxis <= 6){
+wheel_mode_t Pendant::getCurAxisWheelMode(){
+    if (curIdxAxis < 7){
         return AXIS_CODE[curIdxAxis].wheel_mode;
     } else {
         return wheel_mode_t::STATE_OFF;
+    }
+}
+
+
+uint8_t Pendant::getAxisIdxFromWheelMode(wheel_mode_t aWheelMode){
+    switch (aWheelMode){
+        case wheel_mode_t::STATE_OFF:
+            return 0;
+            break;
+
+        case wheel_mode_t::X_DIR:
+        case wheel_mode_t::Y_DIR:
+        case wheel_mode_t::Z_DIR:
+            return aWheelMode - wheel_mode_t::X_DIR + 1;
+            break;
+
+        case wheel_mode_t::ADJ_SPINDLE:
+            return 4;
+            break;
+
+        case wheel_mode_t::ADJ_FEED:
+            return 5;
+            break;
+
+        case wheel_mode_t::A_DIR:
+            return 6;
+            break;
+
+        default:
+            appendLog("Error getting axis idx to %u\n", aWheelMode);
+            return 255;
+            break;
     }
 }
 

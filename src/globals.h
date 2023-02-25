@@ -92,7 +92,6 @@ typedef struct {
 }axisCode_t;
 extern const axisCode_t AXIS_CODE[7];
 
-
 typedef struct{
   uint16_t p_int;
   uint16_t p_frac;

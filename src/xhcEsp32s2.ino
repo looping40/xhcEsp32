@@ -62,7 +62,7 @@ void print_values(){
   appendLog("\nwhb04_in_data\n");
   appendLog("btn_1:%u\n", in_report.btn_1);
   appendLog("btn_2:%u\n", in_report.btn_2);
-  appendLog("wheel_mode:%u\n", in_report.wheel_mode);
+  appendLog("wheel_mode:0x%.2X\n", in_report.wheel_mode);
   appendLog("wheel:%d\n", in_report.wheel);
   appendLog("xor_day:%u\n", in_report.xor_day);
 }
@@ -94,8 +94,8 @@ void loop() {
   long newWheel = encWheel.read();
   deltaWheel = newWheel - oldWheelPos;
   oldWheelPos = newWheel;
-  if (deltaWheel)
-    appendLog("deltaWheel:%d %d\n", deltaWheel, newWheel);
+  //if (deltaWheel)
+  //  appendLog("deltaWheel:%d %d\n", deltaWheel, newWheel);
   
   long newEncLeft = encLeft.read();
   if (abs(newEncLeft - oldEncLeft) >= 4){

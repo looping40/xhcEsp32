@@ -139,12 +139,14 @@ void State_main::on_enter(){
   appendLog("page main\n");
   #endif 
   sendToScreen ("page 0");
+  //appendLog("State_main::on_enter\n");
+  //pendant.setAxisFromWheelMode(pendant.getCurAxisWheelMode());
 }
 
 void State_main::on_state(){
   //Manage axis selection
   pendant.setAxisFromEncoder(getNextIdxAxis(pendant.getIdxCurAxis(), deltaEncLeft));
-  in_report.wheel_mode = pendant.getCurAxisCode();
+  in_report.wheel_mode = pendant.getCurAxisWheelMode();
 
   //Manage step multiplier
   pendant.setStepMultIdx(out_report.step_mul);
@@ -207,7 +209,7 @@ void State_main::on_state(){
 
 
 void State_main::update_screen(){
-  if (pendant.getCurAxisChanged() && (pendant.getIdxCurAxis() < 7)){
+  if (pendant.getCurAxisChanged() && (pendant.getIdxCurAxis(true) < 7)){
     sendToScreen ("p0.pic=" + String(AXIS_CODE[ pendant.getIdxCurAxis()].idx_image + 9));
     //appendLog("curIdxAxis is now %u\n", pendant.getIdxCurAxis());
   }
@@ -315,7 +317,6 @@ uint8_t State_main::getNextIdxAxis(uint8_t curIdx, int8_t delta){
 
 //*********************************** Override feed **************************//
 void State_override_feed::on_enter(){
-  //isBtReady[en_Bleu] = false;
   #ifdef DBG_FSM
   appendLog("page OVERRIDE_FEED\n");
   #endif
@@ -324,13 +325,16 @@ void State_override_feed::on_enter(){
   sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
   sendToScreen ("feed.val=" + String(pendant.getFeed()));
 
+  savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
+  //appendLog("saving WheelMode=0x%.2X\n", savedCurAxisWheelMode);
+  pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_FEED);
   in_report.wheel_mode = wheel_mode_t::ADJ_FEED;
 }
 
 
 void State_override_feed::on_state(){
   in_report.wheel = deltaWheel;
-
+  
   #ifdef printDbg
   appendLog("feedOvr: %d\n", deltaWheel);
   #endif
@@ -341,6 +345,12 @@ void State_override_feed::on_state(){
   }
 }
 
+
+void State_override_feed::on_exit(){
+  //appendLog("restoring WheelMode=0x%.2X\n", savedCurAxisWheelMode);
+  pendant.setAxisFromWheelMode(savedCurAxisWheelMode);
+  in_report.wheel_mode = savedCurAxisWheelMode;
+}
 
 void State_override_feed::update_screen(){
   if (pendant.getFeedOvrChanged()){
@@ -357,7 +367,6 @@ void State_override_feed::update_screen(){
 
 //*********************************** Override spindle **************************//
 void State_override_spindle::on_enter(){
-  //isBtReady[en_Jaune] = false;
   #ifdef DBG_FSM
   appendLog("page OVERRIDE SPINDLE\n");
   #endif
@@ -366,6 +375,8 @@ void State_override_spindle::on_enter(){
   sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));
   sendToScreen ("rpm.val=" + String(pendant.getRpm()));
   
+  savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
+  pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_SPINDLE);
   in_report.wheel_mode = wheel_mode_t::ADJ_SPINDLE;
 }
 
@@ -407,6 +418,12 @@ void State_override_spindle::on_state(){
       fsm_cde.set(CDE_MAIN); 
     }
   //}  
+}
+
+
+void State_override_spindle::on_exit(){
+  pendant.setAxisFromWheelMode(savedCurAxisWheelMode);
+  in_report.wheel_mode = savedCurAxisWheelMode;
 }
 
 

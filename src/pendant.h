@@ -42,14 +42,14 @@ typedef struct {
 class Pendant {  
   public:
     void setAxisFromEncoder( long newVal);
-    void setAxisFromCode(wheel_mode_t newCode);
-    wheel_mode_t getCurAxisCode();
-    uint8_t getIdxCurAxis();
+    void setAxisFromWheelMode(wheel_mode_t newWheelMode);
+    wheel_mode_t getCurAxisWheelMode();
+    uint8_t getAxisIdxFromWheelMode(wheel_mode_t aWheelMode);
+    uint8_t getIdxCurAxis(bool resetChanged=false);
     bool getCurAxisChanged() {return curAxisChanged;};
 
     void setStepMultIdx(uint8_t newStepMult);
     uint8_t getIdxStepMult();
-    //uint16_t getStepMultValue();
 
     void update(); //use whb04_out_data content to update interval values
 
@@ -74,7 +74,7 @@ class Pendant {
     void setSpeedOvr(uint16_t newSpeedOvr);
 
   private:
-    int8_t curIdxAxis = 0;         //value is << 2 , due to encoder steps 
+    int8_t curIdxAxis = 0;         //value in [0..6]
     bool curAxisChanged = false;
 
     posAxis_t curPosAxis[6];

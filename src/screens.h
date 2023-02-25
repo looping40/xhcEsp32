@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include "Fsm.h"
+#include "globals.h"
 
 
 enum cde_fsm {CDE_MAIN, CDE_OVERRIDE_FEED, CDE_OVERRIDE_SPINDLE, CDE_HOME_AXIS, CDE_TOUCHOFF_AXIS, NO_CDE };
@@ -19,12 +20,6 @@ class Cde_fsm {
     uint8_t setIdx = 0;
     uint8_t getIdx = 0;
 };
-
-
-#define MAX_CUR_AXIS 12
-#define MAX_CUR_STEP 24
-#define MAX_CUR_COORD 8
-
 
 
 class Fsm_xhc04: public Fsm{
@@ -63,14 +58,20 @@ class State_override_feed: public State_xhc04{
 public:
     void on_enter();
     void on_state();
+    void on_exit();
     void update_screen();
+private:
+  wheel_mode_t savedCurAxisWheelMode;
 };
 
 class State_override_spindle: public State_xhc04{
 public:
     void on_enter();
     void on_state();
+    void on_exit();
     void update_screen();
+private:
+  wheel_mode_t savedCurAxisWheelMode;
 };
 
 
