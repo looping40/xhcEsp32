@@ -34,10 +34,6 @@ long oldWheelPos  = 0;
 long oldEncLeft  = 0;
 long oldEncRight  = 0;
 
-long accWheelPos  = 0;
-long accEncLeft  = 0;
-long accEncRight  = 0;
-
 
 KeyCode_Button btBleu(11);
 KeyCode_Button btJaune(12); 

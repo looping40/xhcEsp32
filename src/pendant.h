@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include "globals.h"
 
+extern const int8_t STEP_MULT_IMAGES[11];
 
 #define BUTTON_START_PAUSE 0x01
 #define BUTTON_GOTO_ZERO   0x02
@@ -46,9 +47,9 @@ class Pendant {
     uint8_t getIdxCurAxis();
     bool getCurAxisChanged() {return curAxisChanged;};
 
-    void setStepMultiplier(uint8_t newStepMult);
+    void setStepMultIdx(uint8_t newStepMult);
     uint8_t getIdxStepMult();
-    //uint16_t getValueStepMult();
+    //uint16_t getStepMultValue();
 
     void update(); //use whb04_out_data content to update interval values
 

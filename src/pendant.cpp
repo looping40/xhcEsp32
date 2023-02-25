@@ -2,6 +2,9 @@
 #include "globals.h"
 #include "log.h"
 
+
+const int8_t STEP_MULT_IMAGES[11] = {-1, 0, -1, 1, -1, -1, -1, -1, 2, -1, 3};
+
 Pendant pendant;
 
 
@@ -11,8 +14,8 @@ void Pendant::setAxisFromEncoder(long newVal){
     curIdxAxis = newVal;
     if(curIdxAxis < 0){
         curIdxAxis = 0;  
-    }else if (curIdxAxis > STEP_TO_QUADRA( 6 )) { //24){
-        curIdxAxis = STEP_TO_QUADRA( 6 );  //24
+    }else if (curIdxAxis > 6 ) {
+        curIdxAxis = 6;
     }
 }
 
@@ -25,10 +28,10 @@ uint8_t Pendant::getIdxCurAxis() {
 
 void Pendant::setAxisFromCode(wheel_mode_t newCode){
     if ( newCode == wheel_mode_t::ADJ_SPINDLE){
-        curIdxAxis = STEP_TO_QUADRA( 5 );
+        curIdxAxis = 5;
         curAxisChanged = true;
     } else if ( newCode == wheel_mode_t::ADJ_FEED){
-        curIdxAxis = STEP_TO_QUADRA( 6 );
+        curIdxAxis = 6;
         curAxisChanged = true;
     } else
         appendLog("Error setting axis\n");
@@ -50,7 +53,7 @@ void Pendant::update(){
     setFeed(out_report.feedrate);
     setSpeedOvr(out_report.sspeed_ovr);
     setFeedOvr(out_report.feedrate_ovr);
-    setStepMultiplier(out_report.step_mul);
+    setStepMultIdx(out_report.step_mul);
 }
 
 
@@ -138,7 +141,7 @@ void Pendant::setSpeedOvr(uint16_t newSpeedOvr){
 }
 
 
-void Pendant::setStepMultiplier(uint8_t newStepMult){
+void Pendant::setStepMultIdx(uint8_t newStepMult){
     newStepMult &= 0x0F;
     
     if (_stepMultIdx){

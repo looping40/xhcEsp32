@@ -147,11 +147,11 @@ void State_main::on_state(){
   in_report.wheel_mode = pendant.getCurAxisCode();
 
   //Manage step multiplier
-  pendant.setStepMultiplier(out_report.step_mul);
+  pendant.setStepMultIdx(out_report.step_mul);
   if (!idxTargetStepMult)
     idxTargetStepMult = pendant.getIdxStepMult();   //init
   else
-    idxTargetStepMult = getNextIdxStepMult(idxTargetStepMult, QUADRA_TO_STEP(deltaEncRight));
+    idxTargetStepMult = getNextIdxStepMult(idxTargetStepMult, deltaEncRight);
 
   if(idxTargetStepMult >  pendant.getIdxStepMult()){
     //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
@@ -207,13 +207,13 @@ void State_main::on_state(){
 
 
 void State_main::update_screen(){
-  if (pendant.getCurAxisChanged()){
+  if (pendant.getCurAxisChanged() && (pendant.getIdxCurAxis() < 7)){
     sendToScreen ("p0.pic=" + String(AXIS_CODE[ pendant.getIdxCurAxis()].idx_image + 9));
     //appendLog("curIdxAxis is now %u\n", pendant.getIdxCurAxis());
   }
 
-  if (pendant.getIdxStepMult()){  //when 0 -> step not supported
-    sendToScreen ("p1.pic=" + String(pendant.getIdxStepMult() + 14-1));
+  if (pendant.getIdxStepMult() && (pendant.getIdxStepMult() > -1) && (pendant.getIdxStepMult() < 11)){  //when 0 -> step not supported
+    sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getIdxStepMult()] + 14));
   }
 
   //X pos workspace position
@@ -441,10 +441,10 @@ void State_home_axis::on_state(){
     
     if (idxCurAxis < 0 ){
         idxCurAxis = 0;
-    }else if (idxCurAxis > STEP_TO_QUADRA(4)){
-      idxCurAxis = STEP_TO_QUADRA(4);
+    }else if (idxCurAxis > 4){
+      idxCurAxis = 4;
     }
-    sendToScreen ("r" + String(QUADRA_TO_STEP(idxCurAxis)) + ".val=1");
+    sendToScreen ("r" + String(idxCurAxis) + ".val=1");
   }
 
   if(btEncLeft.pressed()){
@@ -453,7 +453,7 @@ void State_home_axis::on_state(){
     #endif
     
     //request homing
-    switch(QUADRA_TO_STEP(idxCurAxis)){
+    switch(idxCurAxis){
       case 0:
         report_btns.press(&btEncLeft, BUTTON_HOME);
         appendLog("HOME AXIS All requested\n");
@@ -532,10 +532,10 @@ void State_touchOff_axis::on_state(){
     
     if (idxCurAxis < 0 ){
         idxCurAxis = 0;
-    }else if (idxCurAxis > STEP_TO_QUADRA(4)){
-      idxCurAxis = STEP_TO_QUADRA(4);
+    }else if (idxCurAxis > 4){
+      idxCurAxis = 4;
     }
-    sendToScreen ("r" + String(QUADRA_TO_STEP(idxCurAxis)) + ".val=1");
+    sendToScreen ("r" + String(idxCurAxis) + ".val=1");
     in_report.wheel_mode = idxCurAxis;
   }
 

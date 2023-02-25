@@ -7,9 +7,6 @@
 #include "USBHID_HXC04.h"
 #include "Report_buttons.h"
 
-#define QUADRA_TO_STEP(a)  (a >> 2)
-#define STEP_TO_QUADRA(a)  (a << 2)
-
 extern String COORD_SYS[9];
 extern const String AXIS[5];
 extern const float STEPS[7];

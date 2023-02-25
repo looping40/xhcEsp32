@@ -94,25 +94,30 @@ void loop() {
   long newWheel = encWheel.read();
   deltaWheel = newWheel - oldWheelPos;
   oldWheelPos = newWheel;
-
-  long newEncLeft = encLeft.read();
-  accEncLeft = newEncLeft - oldEncLeft;
-  oldEncLeft = newEncLeft;
-  deltaEncLeft = accEncLeft / 4;
-  accEncLeft %= accEncLeft;
-
-  long newEncRight = encRight.read();
-  deltaEncRight = newEncRight - oldEncRight;
-  oldEncRight = newEncRight;
-
-  if (deltaEncLeft)
-    appendLog("deltaEncLeft:%d acc:%d new:%d\n", deltaEncLeft, accEncLeft, newEncLeft);
-
-  if (deltaEncRight)
-    appendLog("deltaEncRight:%d %d\n", deltaEncRight, newEncRight);
-    
   if (deltaWheel)
     appendLog("deltaWheel:%d %d\n", deltaWheel, newWheel);
+  
+  long newEncLeft = encLeft.read();
+  if (abs(newEncLeft - oldEncLeft) >= 4){
+	deltaEncLeft = (newEncLeft - oldEncLeft) >> 2; //div 4
+    oldEncLeft += deltaEncLeft << 2; //round(4)
+  }else{
+    deltaEncLeft = 0;
+  }
+  //if (deltaEncRight)
+  //  appendLog("deltaEncLeft:%d %d\n", deltaEncLeft, newEncLeft);
+
+  long newEncRight = encRight.read();
+  if (abs(newEncRight - oldEncRight) >= 4){
+	deltaEncRight = (newEncRight - oldEncRight) >> 2; //div 4
+    oldEncRight += deltaEncRight << 2; //round(4)
+  }else{
+    deltaEncRight = 0;
+  }
+  //if (deltaEncRight)
+  //  appendLog("deltaEncRight:%d %d\n", deltaEncRight, newEncRight);
+    
+
 
   //For debugging purpose
   if (Serial.available() > 0) {
