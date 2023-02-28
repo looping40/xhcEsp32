@@ -45,6 +45,7 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
   }
 }
 
+
 void print_values(){
   appendLog("\nwhb04_out_data\n");
   appendLog("magic:0x%Lx\n", out_report.magic);
@@ -66,7 +67,6 @@ void print_values(){
   appendLog("wheel:%d\n", in_report.wheel);
   appendLog("xor_day:%u\n", in_report.xor_day);
 }
-
 
 
 void setup() {

@@ -355,6 +355,8 @@ void State_override_feed::update_screen(){
   if (pendant.getFeedOvrChanged()){
     sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
     sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
+    //appendLog(("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())) + "\n").c_str());
+    //appendLog (("n0.val=" + String(pendant.getFeedOvr())+ "\n").c_str());
   }
 
   if(pendant.getFeedChanged()){    

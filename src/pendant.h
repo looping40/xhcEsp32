@@ -41,6 +41,7 @@ typedef struct {
 
 class Pendant {  
   public:
+    //Pendant();
     void setAxisFromEncoder( long newVal);
     void setAxisFromWheelMode(wheel_mode_t newWheelMode);
     wheel_mode_t getCurAxisWheelMode();

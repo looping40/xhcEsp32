@@ -189,6 +189,7 @@ int Pendant::getSpeedOvr(){
 
 void Pendant::setSpeedOvr(uint16_t newSpeedOvr){
     if (_curSpeedOvr != newSpeedOvr){
+        appendLog("setSpeedOvr:%u old:%u\n", newSpeedOvr, _curSpeedOvr);
         _curSpeedOvr = newSpeedOvr;
         _speedOvrChanged = true;
     }
