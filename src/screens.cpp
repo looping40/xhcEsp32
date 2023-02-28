@@ -139,8 +139,7 @@ void State_main::on_enter(){
   appendLog("page main\n");
   #endif 
   sendToScreen ("page 0");
-  //appendLog("State_main::on_enter\n");
-  //pendant.setAxisFromWheelMode(pendant.getCurAxisWheelMode());
+  appendLog("On Main\n");
 }
 
 void State_main::on_state(){
@@ -354,8 +353,8 @@ void State_override_feed::on_exit(){
 
 void State_override_feed::update_screen(){
   if (pendant.getFeedOvrChanged()){
-    sendToScreen ("j0.val=" + String(pendant.getFeedOvr()));
-    sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));  
+    sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
+    sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
   }
 
   if(pendant.getFeedChanged()){    

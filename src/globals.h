@@ -81,8 +81,8 @@ enum wheel_mode_t {
   X_DIR       = 0x11,  // X direction for hand-wheel
   Y_DIR       = 0x12,  // Y direction for hand-wheel
   Z_DIR       = 0x13,  // Z direction for hand-wheel
-  ADJ_SPINDLE = 0x15,  // adjust Spindle speed
-  ADJ_FEED    = 0x14,  // adjust Feedrate speed
+  ADJ_SPINDLE = 0x14,  // adjust Spindle speed
+  ADJ_FEED    = 0x15,  // adjust Feedrate speed
   A_DIR       = 0x18,  // A direction for hand-wheel ( used X axis )
 };
 

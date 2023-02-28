@@ -1,10 +1,12 @@
 #include "pendant.h"
 #include "globals.h"
 #include "log.h"
+#include "mutex"
 
 
 const int8_t STEP_MULT_IMAGES[11] = {-1, 0, -1, 1, -1, -1, -1, -1, 2, -1, 3};
 
+std::mutex mutext_data;
 Pendant pendant;
 
 
@@ -81,12 +83,14 @@ uint8_t Pendant::getAxisIdxFromWheelMode(wheel_mode_t aWheelMode){
 
 
 void Pendant::update(){
+    mutext_data.lock();
     setPosAxis(&out_report.pos[0]);
     setRpm(out_report.sspeed);
     setFeed(out_report.feedrate);
     setSpeedOvr(out_report.sspeed_ovr);
     setFeedOvr(out_report.feedrate_ovr);
     setStepMultIdx(out_report.step_mul);
+    mutext_data.unlock();
 }
 
 
@@ -120,8 +124,12 @@ posAxis_t Pendant::getAxisPos(uint8_t idxAxis){
 
 
 int Pendant::getRpm(){
-    rpmChanged = true;
-    return curRpm;
+    rpmChanged = false;
+
+    mutext_data.lock();
+    int tmpRpm = curRpm;
+    mutext_data.unlock();
+    return tmpRpm;
 }
 
 
@@ -135,7 +143,11 @@ void Pendant::setRpm(int newRpm){
 
 int Pendant::getFeed(){
     _feedChanged = false;
-    return curFeed;
+
+    mutext_data.lock();
+    int tmpFeed = curFeed;
+    mutext_data.unlock();
+    return tmpFeed;
 }
 
 
@@ -148,12 +160,17 @@ void Pendant::setFeed(int newFeed){
 
 int Pendant::getFeedOvr(){
     _feedOvrChanged = false;
-    return _curFeedOvr;
+    
+    mutext_data.lock();
+    int tmpFeedOvr = _curFeedOvr;
+    mutext_data.unlock();
+    return tmpFeedOvr;
 }
 
 
 void Pendant::setFeedOvr(uint16_t newFeedOvr){
     if (_curFeedOvr != newFeedOvr){
+        appendLog("setFeedOvr:%u old:%u\n", newFeedOvr, _curFeedOvr);
         _curFeedOvr = newFeedOvr;
         _feedOvrChanged = true;
     }
@@ -162,7 +179,11 @@ void Pendant::setFeedOvr(uint16_t newFeedOvr){
 
 int Pendant::getSpeedOvr(){
     _speedOvrChanged = false;
-    return _curSpeedOvr;
+
+    mutext_data.lock();
+    int tmpOvrChanged = tmpOvrChanged;
+    mutext_data.unlock();
+    return tmpOvrChanged;
 }
 
 
