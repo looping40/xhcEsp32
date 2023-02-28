@@ -46,28 +46,6 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 }
 
 
-void print_values(){
-  appendLog("\nwhb04_out_data\n");
-  appendLog("magic:0x%Lx\n", out_report.magic);
-  appendLog("day:%u\n", out_report.day);
-  for(uint8_t i=0;i<6;i++){
-    appendLog("pos[%u]:%ld,%ld\n", i, pendant.getAxisPos(i).p_int, pendant.getAxisPos(i).p_frac); 
-  }
-  appendLog("feedrate_ovr:%lu\n",  out_report.feedrate_ovr);
-  appendLog("sspeed_ovr:%lu\n",  out_report.sspeed_ovr);
-  appendLog("feedrate:%lu\n",  out_report.feedrate);
-  appendLog("sspeed:%lu\n",  out_report.sspeed);
-  appendLog("step_mul:%u\n",  out_report.step_mul);
-  appendLog("state:%u\n",  out_report.state);
-
-  appendLog("\nwhb04_in_data\n");
-  appendLog("btn_1:%u\n", in_report.btn_1);
-  appendLog("btn_2:%u\n", in_report.btn_2);
-  appendLog("wheel_mode:0x%.2X\n", in_report.wheel_mode);
-  appendLog("wheel:%d\n", in_report.wheel);
-  appendLog("xor_day:%u\n", in_report.xor_day);
-}
-
 
 void setup() {
   Vendor.onEvent(vendorEventCallback);

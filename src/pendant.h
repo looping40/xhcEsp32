@@ -53,6 +53,7 @@ class Pendant {
     uint8_t getIdxStepMult();
 
     void update(); //use whb04_out_data content to update interval values
+    void print_values();
 
     void setPosAxis(pos_t *newPos);
     bool getAxisPosChanged(uint8_t idxAxis){return posAxisChanged[idxAxis];};
