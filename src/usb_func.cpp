@@ -3,6 +3,7 @@
 #include "log.h"
 
 //#define SHOW_HID_PACKET
+#define SHOW_HID_PACKET_RCV
 
 /* recive state machine */
 bool xhc_recv( uint8_t *data ){
@@ -27,6 +28,12 @@ bool xhc_recv( uint8_t *data ){
   memcpy( &tmp_buff[offset], data, CHUNK_SIZE );
   offset+=CHUNK_SIZE;
   
+  #ifdef SHOW_HID_PACKET
+  for(int i=0;i<CHUNK_SIZE;i++)
+    appendLog("%.2x ", data[i]);
+  appendLog("\n");
+  #endif
+ 
   /* we recive all data ? */
   if( offset < sizeof(whb04_out_data) )
     return false;

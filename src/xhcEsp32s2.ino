@@ -5,8 +5,13 @@
 #include "usb_func.h"
 #include "pendant.h"
 #include "log.h"
+#include <WiFi.h>
+#include <esp_wifi.h>
+#include "driver/adc.h"
+
 
 static bool sendUsbPacket = false;
+static uint8_t buff[7];
 
 static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data){
   //Serial.printf("INO vendorEventCallback %u\n", event_base);
@@ -25,7 +30,9 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
         //log_d("vendorEventCallback->");
-        if (xhc_recv( (uint8_t *)(data->buffer) )){
+        memcpy(&buff, (uint8_t *)(data->buffer), data->len);
+        if (xhc_recv( &buff[0] )){
+        //if (xhc_recv( (uint8_t *)(data->buffer) )){
           pendant.update();
           sendUsbPacket = true;
           //log_d("vendorEventCallback<-");
@@ -34,9 +41,9 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
       case ARDUINO_USB_HID_VENDOR_OUTPUT_EVENT:
         Serial.printf("HID VENDOR OUTPUT: len:%u\n", data->len);
-         for(uint16_t i=0; i<data->len; i++){
-           Serial.write(Vendor.read());
-         }
+        for(uint16_t i=0; i<data->len; i++){
+          Serial.write(Vendor.read());
+        }
         break;
       
       default:
@@ -54,7 +61,6 @@ void setup() {
   USB.usbVersion(0x0110);
   USB.usbClass(0);
   USB.usbSubClass(0);
-  USB.usbProtocol(0);
   USB.VID(0x10CE);
   USB.PID(0xEB70);
   USB.usbProtocol(0);
@@ -62,8 +68,11 @@ void setup() {
   USB.manufacturerName("Nicolas");
   USB.productName("Xhc04");
   USB.serialNumber("12345");
-  USB.usbPower(0x64);
   USB.begin();
+
+  adc_power_off();//adc_power_release();
+  WiFi.disconnect(true);  // Disconnect from the network
+  WiFi.mode(WIFI_OFF);    // Switch WiFi off
 }
 
 char receivedChar;
@@ -102,7 +111,7 @@ void loop() {
     receivedChar = Serial.read();
     
     if (receivedChar == '0'){
-      print_values();
+      pendant.print_values();
     }
 
     if( receivedChar == '1'){
@@ -120,23 +129,23 @@ void loop() {
     }
 
     if (receivedChar == '+'){
-      appendLog("Simu EncLeft +4\n");
-      deltaEncLeft = 4;
+      appendLog("Simu EncRight +1\n");
+      deltaEncRight = 1;
     }
 
     if (receivedChar == '-'){
-      appendLog("Simu EncLeft -4\n");
-      deltaEncLeft = -4;
+      appendLog("Simu EncRight -1\n");
+      deltaEncRight = -1;
     }
 
     if (receivedChar == '9'){
-      appendLog("Simu EncLeft +8\n");
-      deltaEncLeft = 8;
+      appendLog("Simu EncLeft +1\n");
+      deltaEncLeft = 1;
     }
 
     if (receivedChar == '*'){
-      appendLog("Simu EncLeft -8\n");
-      deltaEncLeft = -8;
+      appendLog("Simu EncLeft -1\n");
+      deltaEncLeft = -1;
     }
     
     if (receivedChar == '.'){

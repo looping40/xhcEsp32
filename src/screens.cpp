@@ -58,7 +58,7 @@ void fsm_task(){
 
 //*********************************** Init **************************//
 void State_init::on_enter(){
-  Serial.begin(115200); 
+  Serial.begin(230400); 
   Serial1.begin(9600, SERIAL_8N1, RXD2, TXD2); 
   
   #ifdef DBG_FSM
