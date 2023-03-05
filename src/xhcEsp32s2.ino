@@ -2,12 +2,11 @@
 #include "USBHID_HXC04.h"
 #include "screens.h"
 #include "globals.h"
-#include "usb_func.h"
 #include "pendant.h"
 #include "log.h"
-/*#include <WiFi.h>
+#include <WiFi.h>
 #include <esp_wifi.h>
-#include "driver/adc.h"*/
+#include "driver/adc.h"
 
 
 static bool sendUsbPacket = false;
@@ -67,9 +66,9 @@ void setup() {
   USB.serialNumber("12345");
   USB.begin();
 
-  /*adc_power_off();//adc_power_release();
+  adc_power_off();//adc_power_release();
   WiFi.disconnect(true);  // Disconnect from the network
-  WiFi.mode(WIFI_OFF);*/    // Switch WiFi off
+  WiFi.mode(WIFI_OFF);    // Switch WiFi off
 }
 
 char receivedChar;

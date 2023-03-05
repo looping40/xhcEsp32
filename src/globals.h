@@ -98,28 +98,29 @@ typedef struct{
 }pos_t;
 
 typedef struct __attribute__((packed))  {
-	/* header of our packet */
-	uint16_t magic; 
-	/* day of the month .. funny i know*/
-	uint8_t day;
+  /* header of our packet */
+  uint16_t magic; 
+  /* day of the month .. funny i know*/
+  uint8_t day;
+
   pos_t pos[6];
 
-	/* speed */
-	uint16_t feedrate_ovr;
-	uint16_t sspeed_ovr;
-	uint16_t feedrate;
-	uint16_t sspeed;
+  /* speed */
+  uint16_t feedrate_ovr;
+  uint16_t sspeed_ovr;
+  uint16_t feedrate;
+  uint16_t sspeed;
 
-	uint8_t step_mul;
-	uint8_t state;
+  uint8_t step_mul;
+  uint8_t state;
 } whb04_out_data;
 
 typedef struct __attribute__((packed)) {
-	uint8_t	btn_1;
-	uint8_t	btn_2;
-	uint8_t	wheel_mode;
-	int8_t wheel;
-	uint8_t	xor_day;
+  uint8_t	btn_1;
+  uint8_t	btn_2;
+  uint8_t	wheel_mode;
+  int8_t wheel;
+ uint8_t	xor_day;
 } whb0x_in_data;
 
 

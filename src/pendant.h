@@ -50,6 +50,7 @@ class Pendant {
     bool getCurAxisChanged() {return curAxisChanged;};
 
     void setStepMultIdx(uint8_t newStepMult);
+    bool getIdxStepMultChanged() {return _stepMultIdxChanged;};
     uint8_t getIdxStepMult();
 
     bool recev(arduino_usb_hid_vendor_event_data_t* data);

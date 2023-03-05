@@ -15,6 +15,14 @@ bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
   static int offset = 0;
   static uint8_t magic_found = 0;
   static uint8_t tmp_buff[TMP_BUFF_SIZE];
+  static const uint8_t BLANK[CHUNK_SIZE] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+  
+  if (!memcmp(data->buffer, &BLANK, CHUNK_SIZE)){
+    appendLog("Blank found on offset 0x%.2X, droping\n", offset + CHUNK_SIZE);
+    magic_found = 0;
+    offset = 0;
+    return false;
+  }
   
   /* check for magic */
   if( *(uint16_t*)data->buffer == WHBxx_MAGIC ){
@@ -29,7 +37,7 @@ bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
     return false;
 
   memcpy( &tmp_buff[offset], data->buffer, CHUNK_SIZE );
-  memset((uint8_t *)data->buffer, offset, data->len);
+  memset((uint8_t *)data->buffer, 0xFF, data->len);
   offset+=CHUNK_SIZE;
   
   #ifdef SHOW_HID_PACKET
@@ -90,8 +98,6 @@ void Pendant::send(){
   }else{
     appendLog( "Vendor write failled req(%u) != sent(%u)\n", sizeof(in_report), sent);
   }
-
-
 }
 
 

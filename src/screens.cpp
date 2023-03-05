@@ -139,6 +139,31 @@ void State_main::on_enter(){
   appendLog("page main\n");
   #endif 
   sendToScreen ("page 0");
+
+  //X pos workspace position
+  sendToScreen ("w0i.val=" + String(pendant.getAxisPos(0).p_int));
+  sendToScreen ("w0f.val=" + String(pendant.getAxisPos(0).p_frac));
+
+  //X pos machine position
+  sendToScreen ("m0i.val=" + String(pendant.getAxisPos(3).p_int));
+  sendToScreen ("m0f.val=" + String(pendant.getAxisPos(3).p_frac));
+
+  //Y pos workspace position
+  sendToScreen ("w1i.val=" + String(pendant.getAxisPos(1).p_int));
+  sendToScreen ("w1f.val=" + String(pendant.getAxisPos(1).p_frac));
+  
+  //Y pos machine position
+  sendToScreen ("m1i.val=" + String(pendant.getAxisPos(4).p_int));
+  sendToScreen ("m1f.val=" + String(pendant.getAxisPos(4).p_frac));
+
+  //Z pos workspace position
+  sendToScreen ("w2i.val=" + String(pendant.getAxisPos(2).p_int));
+  sendToScreen ("w2f.val=" + String(pendant.getAxisPos(2).p_frac));
+
+  //Z pos machine position
+  sendToScreen ("m2i.val=" + String(pendant.getAxisPos(5).p_int));
+  sendToScreen ("m2f.val=" + String(pendant.getAxisPos(5).p_frac));
+
   appendLog("On Main\n");
 }
 
@@ -213,7 +238,7 @@ void State_main::update_screen(){
     //appendLog("curIdxAxis is now %u\n", pendant.getIdxCurAxis());
   }
 
-  if (pendant.getIdxStepMult() && (pendant.getIdxStepMult() > -1) && (pendant.getIdxStepMult() < 11)){  //when 0 -> step not supported
+  if (pendant.getIdxStepMultChanged() && (pendant.getIdxStepMult() > -1) && (pendant.getIdxStepMult() < 11)){  //when 0 -> step not supported
     sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getIdxStepMult()] + 14));
   }
 
@@ -241,13 +266,13 @@ void State_main::update_screen(){
 
   //Z pos workspace position
   if (pendant.getAxisPosChanged(2)){
-    sendToScreen ("w1i.val=" + String(pendant.getAxisPos(2).p_int));
-    sendToScreen ("w1f.val=" + String(pendant.getAxisPos(2).p_frac));
+    sendToScreen ("w2i.val=" + String(pendant.getAxisPos(2).p_int));
+    sendToScreen ("w2f.val=" + String(pendant.getAxisPos(2).p_frac));
   }
   //Z pos machine position
   if (pendant.getAxisPosChanged(5)){
-    sendToScreen ("m1i.val=" + String(pendant.getAxisPos(5).p_int));
-    sendToScreen ("m1f.val=" + String(pendant.getAxisPos(5).p_frac));
+    sendToScreen ("m2i.val=" + String(pendant.getAxisPos(5).p_int));
+    sendToScreen ("m2f.val=" + String(pendant.getAxisPos(5).p_frac));
   }
 
   //Rpm
