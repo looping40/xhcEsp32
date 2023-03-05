@@ -148,7 +148,7 @@ void State_main::on_state(){
   in_report.wheel_mode = pendant.getCurAxisWheelMode();
 
   //Manage step multiplier
-  pendant.setStepMultIdx(out_report.step_mul);
+  //pendant.setStepMultIdx(out_report.step_mul);
   if (!idxTargetStepMult)
     idxTargetStepMult = pendant.getIdxStepMult();   //init
   else

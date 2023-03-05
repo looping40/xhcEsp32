@@ -5,7 +5,94 @@
 
 const int8_t STEP_MULT_IMAGES[11] = {-1, 0, -1, 1, -1, -1, -1, -1, 2, -1, 3};
 
+#define WHBxx_MAGIC 0xFDFE 
+
 Pendant pendant;
+
+bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
+#define TMP_BUFF_SIZE   42
+#define CHUNK_SIZE      7
+  static int offset = 0;
+  static uint8_t magic_found = 0;
+  static uint8_t tmp_buff[TMP_BUFF_SIZE];
+  
+  /* check for magic */
+  if( *(uint16_t*)data->buffer == WHBxx_MAGIC ){
+      offset = 0;
+      magic_found = 1;
+  }
+  
+  if( !magic_found )
+    return false;
+
+  if( (offset+CHUNK_SIZE) > TMP_BUFF_SIZE )
+    return false;
+
+  memcpy( &tmp_buff[offset], data->buffer, CHUNK_SIZE );
+  memset((uint8_t *)data->buffer, offset, data->len);
+  offset+=CHUNK_SIZE;
+  
+  #ifdef SHOW_HID_PACKET
+  for(int i=0;i<CHUNK_SIZE;i++)
+    appendLog("%.2x ", data[i]);
+  appendLog("\n");
+  #endif
+ 
+  /* we recive all data ? */
+  if( offset < sizeof(whb04_out_data) )
+    return false;
+
+  magic_found = 0;
+  
+  memcpy( &out_report, &tmp_buff, sizeof(out_report));
+
+  #ifdef SHOW_HID_PACKET
+  appendLog("Receiving: ");
+  for(int i=0;i<sizeof(tmp_buff);i++)
+    appendLog("%.2x ", tmp_buff[i]);
+  appendLog("\n");
+  #endif
+
+  update();
+
+  return true;
+}
+
+void Pendant::update(){
+    setPosAxis(&out_report.pos[0]);
+    setRpm(out_report.sspeed);
+    setFeed(out_report.feedrate);
+    setSpeedOvr(out_report.sspeed_ovr);
+    setFeedOvr(out_report.feedrate_ovr);
+    setStepMultIdx(out_report.step_mul);
+}
+
+void Pendant::send(){
+  // update XOR key
+  in_report.xor_day = out_report.day ^ in_report.btn_1;
+
+  //Set button pressed if needed
+  in_report.btn_1 = report_btns.get(0);
+  in_report.btn_2 = report_btns.get(1);
+    
+  size_t sent = Vendor.write((const uint8_t*)(&in_report), sizeof(in_report));
+  if (sent == sizeof(in_report)){
+    //Serial.printf( "Vendor write succeeded(%u)\n", sent);
+    #ifdef SHOW_HID_PACKET
+    appendLog("Sending: ");
+    uint8_t *pInt = (uint8_t*)(&in_report);
+    for (uint8_t i=0; i < sizeof(in_report); i++){
+        appendLog( "%.2X ", *pInt);
+        pInt++;
+    }    
+    appendLog("\n");
+    #endif
+  }else{
+    appendLog( "Vendor write failled req(%u) != sent(%u)\n", sizeof(in_report), sent);
+  }
+
+
+}
 
 
 void Pendant::setAxisFromEncoder(long newVal){
@@ -79,15 +166,6 @@ uint8_t Pendant::getAxisIdxFromWheelMode(wheel_mode_t aWheelMode){
     }
 }
 
-
-void Pendant::update(){
-    setPosAxis(&out_report.pos[0]);
-    setRpm(out_report.sspeed);
-    setFeed(out_report.feedrate);
-    setSpeedOvr(out_report.sspeed_ovr);
-    setFeedOvr(out_report.feedrate_ovr);
-    setStepMultIdx(out_report.step_mul);
-}
 
 void Pendant::print_values(){
   appendLog("\nwhb04_out_data\n");

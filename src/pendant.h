@@ -52,7 +52,9 @@ class Pendant {
     void setStepMultIdx(uint8_t newStepMult);
     uint8_t getIdxStepMult();
 
+    bool recev(arduino_usb_hid_vendor_event_data_t* data);
     void update(); //use whb04_out_data content to update interval values
+    void send();
     void print_values();
     void print_hex();
 

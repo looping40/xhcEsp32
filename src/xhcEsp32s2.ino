@@ -5,13 +5,12 @@
 #include "usb_func.h"
 #include "pendant.h"
 #include "log.h"
-#include <WiFi.h>
+/*#include <WiFi.h>
 #include <esp_wifi.h>
-#include "driver/adc.h"
+#include "driver/adc.h"*/
 
 
 static bool sendUsbPacket = false;
-static uint8_t buff[7];
 
 static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data){
   //Serial.printf("INO vendorEventCallback %u\n", event_base);
@@ -30,10 +29,8 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
         //log_d("vendorEventCallback->");
-        memcpy(&buff, (uint8_t *)(data->buffer), data->len);
-        if (xhc_recv( &buff[0] )){
-        //if (xhc_recv( (uint8_t *)(data->buffer) )){
-          pendant.update();
+        if (pendant.recev((arduino_usb_hid_vendor_event_data_t*)event_data)){
+          //pendant.update();
           sendUsbPacket = true;
           //log_d("vendorEventCallback<-");
         }
@@ -70,9 +67,9 @@ void setup() {
   USB.serialNumber("12345");
   USB.begin();
 
-  adc_power_off();//adc_power_release();
+  /*adc_power_off();//adc_power_release();
   WiFi.disconnect(true);  // Disconnect from the network
-  WiFi.mode(WIFI_OFF);    // Switch WiFi off
+  WiFi.mode(WIFI_OFF);*/    // Switch WiFi off
 }
 
 char receivedChar;
@@ -155,7 +152,7 @@ void loop() {
   }
 
   if(sendUsbPacket){
-    xhc_send();
+    pendant.send();
     sendUsbPacket = 0;
   }
 
