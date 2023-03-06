@@ -5,7 +5,7 @@
 #include "globals.h"
 
 
-enum cde_fsm {CDE_MAIN, CDE_OVERRIDE_FEED, CDE_OVERRIDE_SPINDLE, CDE_HOME_AXIS, CDE_TOUCHOFF_AXIS, NO_CDE };
+enum cde_fsm {CDE_MAIN, CDE_OVERRIDE_FEED, CDE_OVERRIDE_SPINDLE, CDE_HOME_AXIS, CDE_ZERO_AXIS, NO_CDE };
 
 void fsm_init();
 void fsm_task();
