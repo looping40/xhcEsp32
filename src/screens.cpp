@@ -161,6 +161,8 @@ void State_main::on_enter(){
   sendToScreen ("m2i.val=" + String(pendant.getAxisPos(5).p_int));
   sendToScreen ("m2f.val=" + String(pendant.getAxisPos(5).p_frac));
 
+  sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
+
   appendLog("On Main\n");
 }
 
@@ -170,20 +172,19 @@ void State_main::on_state(){
   pendant.setReport_wheelMode(pendant.getCurAxisWheelMode());//in_report.wheel_mode = pendant.getCurAxisWheelMode();
 
   //Manage step multiplier
-  //pendant.setStepMultIdx(out_report.step_mul);
   if (!idxTargetStepMult)
-    idxTargetStepMult = pendant.getIdxStepMult();   //init
+    idxTargetStepMult = pendant.getStepMultIdx();   //init
   else
     idxTargetStepMult = getNextIdxStepMult(idxTargetStepMult, deltaEncRight);
 
-  if(idxTargetStepMult >  pendant.getIdxStepMult()){
-    //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
+  if(idxTargetStepMult >  pendant.getStepMultIdx()){
+    //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getStepMultIdx());
     if(report_btns.press(&fsmButton, BUTTON_STEP_UP)){
       appendLog("Pressed BUTTON_STEP_UP\n");
     }
   }
-  if (idxTargetStepMult < pendant.getIdxStepMult() ){
-    //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getIdxStepMult());
+  if (idxTargetStepMult < pendant.getStepMultIdx() ){
+    //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getStepMultIdx());
     if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN)){
       appendLog("Pressed BUTTON_STEP_DOWN\n");
     }
@@ -235,8 +236,8 @@ void State_main::update_screen(){
     //appendLog("_curIdxAxis is now %u\n", pendant.getIdxCurAxis());
   }
 
-  if (pendant.getIdxStepMultChanged() && (pendant.getIdxStepMult() > -1) && (pendant.getIdxStepMult() < 11)){  //when 0 -> step not supported
-    sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getIdxStepMult()] + 14));
+  if (pendant.getIdxStepMultChanged() && (pendant.getStepMultIdx() > -1) && (pendant.getStepMultIdx() < 11)){  //when 0 -> step not supported
+    sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
   }
 
   //X pos workspace position
@@ -343,14 +344,15 @@ void State_override_feed::on_enter(){
   #endif
   sendToScreen ("page 1");
   sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
-  appendLog("j0.val=%s\n", String((int)(0.8333*pendant.getFeedOvr())).c_str());
+  //appendLog("j0.val=%s\n", String((int)(0.8333*pendant.getFeedOvr())).c_str());
   sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
   sendToScreen ("feed.val=" + String(pendant.getFeed()));
 
   savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
-  //appendLog("saving WheelMode=0x%.2X\n", savedCurAxisWheelMode);
+  savedCurIdxStepMult = pendant.getStepMultIdx();
+  //appendLog("saving WheelMode=0x%.2X  IdxStepMul=%u\n", savedCurAxisWheelMode, savedCurIdxStepMult);
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_FEED);
-   pendant.setReport_wheelMode(wheel_mode_t::ADJ_FEED);//in_report.wheel_mode = wheel_mode_t::ADJ_FEED;
+  pendant.setReport_wheelMode(wheel_mode_t::ADJ_FEED);//in_report.wheel_mode = wheel_mode_t::ADJ_FEED;
 }
 
 
@@ -369,8 +371,9 @@ void State_override_feed::on_state(){
 
 
 void State_override_feed::on_exit(){
-  //appendLog("restoring WheelMode=0x%.2X\n", savedCurAxisWheelMode);
+  //appendLog("restoring WheelMode=0x%.2X  IdxStepMul=%u\n", savedCurAxisWheelMode, savedCurIdxStepMult);
   pendant.setAxisFromWheelMode(savedCurAxisWheelMode);
+  pendant.setStepMultIdx(savedCurIdxStepMult);
   pendant.setReport_wheelMode(savedCurAxisWheelMode);//in_report.wheel_mode = savedCurAxisWheelMode;
 }
 
@@ -400,8 +403,10 @@ void State_override_spindle::on_enter(){
   sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));
   sendToScreen ("rpm.val=" + String(pendant.getRpm()));
   
-  appendLog("j0.val=%u\n", pendant.getSpeedOvr());
+  //appendLog("saving=%u\n", pendant.getSpeedOvr());
   savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
+  savedCurIdxStepMult = pendant.getStepMultIdx();
+
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_SPINDLE);
   pendant.setReport_wheelMode(wheel_mode_t::ADJ_SPINDLE);//in_report.wheel_mode = wheel_mode_t::ADJ_SPINDLE;
 }
@@ -417,6 +422,7 @@ void State_override_spindle::on_state(){
 
 void State_override_spindle::on_exit(){
   pendant.setAxisFromWheelMode(savedCurAxisWheelMode);
+  pendant.setStepMultIdx(savedCurIdxStepMult);
   pendant.setReport_wheelMode(savedCurAxisWheelMode);//in_report.wheel_mode = savedCurAxisWheelMode;
 }
 

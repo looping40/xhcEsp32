@@ -337,7 +337,7 @@ void Pendant::setStepMultIdx(uint8_t newStepMult){
 }
 
 
-uint8_t Pendant::getIdxStepMult(){
+uint8_t Pendant::getStepMultIdx(){
     return _stepMultIdx;
 }
 

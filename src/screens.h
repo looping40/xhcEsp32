@@ -62,6 +62,7 @@ public:
     void update_screen();
 private:
   wheel_mode_t savedCurAxisWheelMode;
+  uint8_t savedCurIdxStepMult;
 };
 
 class State_override_spindle: public State_xhc04{
@@ -72,6 +73,7 @@ public:
     void update_screen();
 private:
   wheel_mode_t savedCurAxisWheelMode;
+  uint8_t savedCurIdxStepMult;
 };
 
 
