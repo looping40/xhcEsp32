@@ -224,8 +224,8 @@ void State_main::on_state(){
   }
   
   if (btPad4.pressed()){
-    appendLog("Pressing button 4, does nothing\n");
-    //report_btns.press(&btPad4, BUTTON_HOME);
+    appendLog("Pressing button BUTTON_STOP\n");
+    report_btns.press(&btPad4, BUTTON_STOP);
   }
 }
 
@@ -395,6 +395,7 @@ void State_override_feed::on_exit(){
   pendant.setReport_wheelMode(savedCurAxisWheelMode);//in_report.wheel_mode = savedCurAxisWheelMode;
 }
 
+
 void State_override_feed::update_screen(){
   if (pendant.getFeedOvrChanged()){
     sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
@@ -428,6 +429,7 @@ void State_override_spindle::on_enter(){
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_SPINDLE);
   pendant.setReport_wheelMode(wheel_mode_t::ADJ_SPINDLE);//in_report.wheel_mode = wheel_mode_t::ADJ_SPINDLE;
 }
+
 
 void State_override_spindle::on_state(){
   pendant.setReport_wheelSpeed(pendant.getWheelSpeed());//in_report.wheel = 0;
@@ -491,27 +493,27 @@ void State_home_axis::on_state(){
     //request homing
     switch(idxCurAxis){
       case 0:
+        appendLog("Requesting HOME AXIS All\n");
         report_btns.press(&btEncLeft, BUTTON_HOME);
-        appendLog("HOME AXIS All requested\n");
         break;
 
       case 1:
+        appendLog("Requesting HOME AXIS X\n");
         report_btns.press(&btEncLeft, BUTTON_HOME_X);
-        appendLog("HOME AXIS X requested\n");
         break;
 
       case 2:
+        appendLog("Requesting HOME AXIS Y\n");
         report_btns.press(&btEncLeft, BUTTON_HOME_Y);
-        appendLog("HOME AXIS Y requested\n");
         break;
 
       case 3:
+        appendLog("Requesting HOME AXIS Z requested\n");
         report_btns.press(&btEncLeft, BUTTON_HOME_Z);
-        appendLog("HOME AXIS Z requested\n");
         break;
 
       case 4:
-        appendLog("HOME AXIS A requested\n");
+        appendLog("Requesting HOME AXIS A\n");
         report_btns.press(&btEncLeft, BUTTON_HOME_A);
         break;
     }    
@@ -528,6 +530,7 @@ void State_home_axis::on_state(){
     fsm_cde.set(CDE_MAIN); 
   }
 }
+
 
 void State_home_axis::update_screen(){
   #ifdef DBG_FSM
@@ -583,7 +586,33 @@ void State_touchOff_axis::on_state(){
     #endif
     
     //Request touchoff for current axis
-    report_btns.press(&btEncLeft, BUTTON_ZERO);
+    switch (idxCurAxis) {
+    case 0:
+      appendLog("Zero all axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO);
+      break;
+
+    case 1:
+      appendLog("Zero X axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO_X);
+      break;
+
+    case 2:
+      appendLog("Zero Y axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO_Y);
+      break;
+
+    case 3:
+      appendLog("Zero Z axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO_Z);
+      break;
+    
+    default:
+      appendLog("Zero A axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO_A);
+      break;
+    }
+    
   }
 
   if (btPad2.pressed()){

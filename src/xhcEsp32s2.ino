@@ -61,7 +61,7 @@ void setup() {
   USB.serialNumber("12345");
   USB.begin();
 
-  adc_power_off();        //adc_power_release();
+  //adc_power_off();        //adc_power_release();
   WiFi.disconnect(true);  // Disconnect from the network
   WiFi.mode(WIFI_OFF);    // Switch WiFi off
 }
@@ -94,11 +94,6 @@ void loop() {
   }
   //if (deltaEncRight)
   //  appendLog("deltaEncRight:%d %d\n", deltaEncRight, newEncRight);
-    
-  if (btEncLeft.has_changed())
-    appendLog("btEncLeft changed\n");
-  if (btEncRight.has_changed())
-    appendLog("btEncRight changed\n");
 
   //For debugging purpose
   if (Serial.available() > 0) {

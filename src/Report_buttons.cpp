@@ -29,6 +29,7 @@ bool Report_buttons::press(KeyCode_Button* key, uint8_t keyCode){
       return true;
     }
   }
+  appendLog("Failed to press 0x%.2x\n", keyCode);
   return false;
 }
 

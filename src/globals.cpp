@@ -40,8 +40,8 @@ KeyCode_Button btPad2(14);
 KeyCode_Button btPad3(17);
 KeyCode_Button btPad4(16);
 
-KeyCode_Button btEncLeft(8);
-KeyCode_Button btEncRight(7);
+KeyCode_Button btEncLeft(7);
+KeyCode_Button btEncRight(8);
 
 Report_buttons report_btns;
 

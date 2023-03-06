@@ -43,7 +43,7 @@ bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
   static const uint8_t BLANK[CHUNK_SIZE] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
   
   if (!memcmp(data->buffer, &BLANK, CHUNK_SIZE)){
-    appendLog("Blank found on offset 0x%.2X, droping\n", offset + CHUNK_SIZE);
+    //appendLog("Blank found on offset 0x%.2X, droping\n", offset + CHUNK_SIZE);
     magic_found = 0;
     offset = 0;
     return false;
