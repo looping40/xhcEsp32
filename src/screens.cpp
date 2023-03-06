@@ -240,15 +240,33 @@ void State_main::update_screen(){
     sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
   }
 
-  //X pos workspace position
+  //X (or A) pos workspace position
   if (pendant.getAxisPosChanged(0)){
-    sendToScreen ("w0i.val=" + String(pendant.getAxisPos(0).p_int));
-    sendToScreen ("w0f.val=" + String(pendant.getAxisPos(0).p_frac));
+    switch (pendant.getCurAxisWheelMode()){
+      case wheel_mode_t::X_DIR:
+        sendToScreen ("w0i.val=" + String(pendant.getAxisPos(0).p_int));
+        sendToScreen ("w0f.val=" + String(pendant.getAxisPos(0).p_frac));
+        break;
+
+      case wheel_mode_t::A_DIR:
+        sendToScreen ("w3i.val=" + String(pendant.getAxisPos(0).p_int));
+        sendToScreen ("w3f.val=" + String(pendant.getAxisPos(0).p_frac));
+        break;
+    }
   }
-  //X pos machine position
+  //X (or A) pos machine position
   if (pendant.getAxisPosChanged(3)){
-    sendToScreen ("m0i.val=" + String(pendant.getAxisPos(3).p_int));
-    sendToScreen ("m0f.val=" + String(pendant.getAxisPos(3).p_frac));
+    switch (pendant.getCurAxisWheelMode()){
+      case wheel_mode_t::X_DIR:
+        sendToScreen ("m0i.val=" + String(pendant.getAxisPos(3).p_int));
+        sendToScreen ("m0f.val=" + String(pendant.getAxisPos(3).p_frac));
+        break;
+
+      case wheel_mode_t::A_DIR:
+        sendToScreen ("m3i.val=" + String(pendant.getAxisPos(3).p_int));
+        sendToScreen ("m3f.val=" + String(pendant.getAxisPos(3).p_frac));
+        break;
+    }
   }
 
     //Y pos workspace position
