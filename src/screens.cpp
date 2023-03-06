@@ -94,7 +94,7 @@ void State_init::on_enter(){
                      NULL); 
 
   fsmScreen.add_transition(&state_main, &state_touchOff_axis,
-                     CDE_TOUCHOFF_AXIS,
+                     CDE_ZERO_AXIS,
                      NULL);
 
   fsmScreen.add_transition(&state_touchOff_axis, &state_main,
@@ -207,13 +207,13 @@ void State_main::on_state(){
   
   if (btPad2.pressed()){
     if (pendant.getIdxCurAxis()){
-      appendLog("requesting TOUCHOFF_AXIS\n");
-      fsm_cde.set(CDE_TOUCHOFF_AXIS);
+      appendLog("requesting ZERO_AXIS\n");
+      fsm_cde.set(CDE_ZERO_AXIS);
     }else{
       //Show message : "select axis to zero"
       sendToScreen("vis t12,1");
       sendToScreen("ti0.en=1");
-      appendLog("Select axis for TOUCHOFF\n");
+      appendLog("Select axis for ZERO\n");
     }
   }
   
@@ -223,8 +223,8 @@ void State_main::on_state(){
   }
   
   if (btPad4.pressed()){
-    appendLog("Pressing button BUTTON_HOME\n");
-    report_btns.press(&btPad4, BUTTON_HOME);
+    appendLog("Pressing button 4, does nothing\n");
+    //report_btns.press(&btPad4, BUTTON_HOME);
   }
 }
 
