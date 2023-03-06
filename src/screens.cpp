@@ -235,7 +235,7 @@ void State_main::on_state(){
 void State_main::update_screen(){
   if (pendant.getCurAxisChanged() && (pendant.getIdxCurAxis(true) < 7)){
     sendToScreen ("p0.pic=" + String(AXIS_CODE[ pendant.getIdxCurAxis()].idx_image + 9));
-    //appendLog("curIdxAxis is now %u\n", pendant.getIdxCurAxis());
+    //appendLog("_curIdxAxis is now %u\n", pendant.getIdxCurAxis());
   }
 
   if (pendant.getIdxStepMultChanged() && (pendant.getIdxStepMult() > -1) && (pendant.getIdxStepMult() < 11)){  //when 0 -> step not supported
@@ -345,7 +345,8 @@ void State_override_feed::on_enter(){
   appendLog("page OVERRIDE_FEED\n");
   #endif
   sendToScreen ("page 1");
-  sendToScreen ("j0.val=" + String(pendant.getFeedOvr()));
+  sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
+  appendLog("j0.val=%s\n", String((int)(0.8333*pendant.getFeedOvr())).c_str());
   sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
   sendToScreen ("feed.val=" + String(pendant.getFeed()));
 
@@ -379,6 +380,7 @@ void State_override_feed::on_exit(){
 void State_override_feed::update_screen(){
   if (pendant.getFeedOvrChanged()){
     sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
+    appendLog("j0.val=%s\n", String((int)(0.8333*pendant.getFeedOvr())).c_str());
     sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
     //appendLog(("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())) + "\n").c_str());
     //appendLog (("n0.val=" + String(pendant.getFeedOvr())+ "\n").c_str());
@@ -397,10 +399,11 @@ void State_override_spindle::on_enter(){
   appendLog("page OVERRIDE SPINDLE\n");
   #endif
   sendToScreen ("page 2");
-  sendToScreen ("j0.val=" + String(pendant.getSpeedOvr()));
+  sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getSpeedOvr())));
   sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));
   sendToScreen ("rpm.val=" + String(pendant.getRpm()));
   
+  appendLog("j0.val=%u\n", pendant.getSpeedOvr());
   savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_SPINDLE);
   in_report.wheel_mode = wheel_mode_t::ADJ_SPINDLE;
@@ -455,7 +458,7 @@ void State_override_spindle::on_exit(){
 
 void State_override_spindle::update_screen(){
   if (pendant.getSpeedOvrChanged()){
-    sendToScreen ("j0.val=" + String(pendant.getSpeedOvr()));
+    sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getSpeedOvr())));
     sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));  
   }
 

@@ -100,7 +100,10 @@ void loop() {
   //if (deltaEncRight)
   //  appendLog("deltaEncRight:%d %d\n", deltaEncRight, newEncRight);
     
-
+  if (btEncLeft.has_changed())
+    appendLog("btEncLeft changed\n");
+  if (btEncRight.has_changed())
+    appendLog("btEncRight changed\n");
 
   //For debugging purpose
   if (Serial.available() > 0) {

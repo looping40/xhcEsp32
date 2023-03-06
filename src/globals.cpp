@@ -1,7 +1,7 @@
 #include "globals.h"
 
-String COORD_SYS[9] = {"P1 G54", "P2 G55", "P3 G56", "P4 G57", "P5 G58", "P6 G59", "P7 G59.1", "P8 G59.2", "P9 G59.3"};
-const String AXIS[5] = {"OFF", "X", "Y", "Z", "A"};
+//String COORD_SYS[9] = {"P1 G54", "P2 G55", "P3 G56", "P4 G57", "P5 G58", "P6 G59", "P7 G59.1", "P8 G59.2", "P9 G59.3"};
+//const String AXIS[5] = {"OFF", "X", "Y", "Z", "A"};
 const float STEPS[7] = {0.0, 5.0, 1.0, 0.5, 0.1, 0.05, 0.01};
 
 const stepIdx_t STEP_MULT[11] = { {.multiplier=0, .idx_image=0},
@@ -39,10 +39,10 @@ KeyCode_Button btBleu(11);
 KeyCode_Button btJaune(12); 
 KeyCode_Button btVert(13);
     
-KeyCode_Button btPad1(17);
-KeyCode_Button btPad2(16);
-KeyCode_Button btPad3(15);
-KeyCode_Button btPad4(14);
+KeyCode_Button btPad1(15);
+KeyCode_Button btPad2(14);
+KeyCode_Button btPad3(17);
+KeyCode_Button btPad4(16);
 
 KeyCode_Button btEncLeft(8);
 KeyCode_Button btEncRight(7);

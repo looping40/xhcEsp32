@@ -102,14 +102,14 @@ void Pendant::send(){
 
 
 void Pendant::setAxisFromEncoder(long newVal){
-    curAxisChanged |= (curIdxAxis != newVal);
+    curAxisChanged |= (_curIdxAxis != newVal);
     
-    curIdxAxis = newVal;
+    _curIdxAxis = newVal;
 
-    if(curIdxAxis < 0){
-        curIdxAxis = 0;  
-    }else if (curIdxAxis > 6 ) {
-        curIdxAxis = 6;
+    if(_curIdxAxis < 0){
+        _curIdxAxis = 0;  
+    }else if (_curIdxAxis > 6 ) {
+        _curIdxAxis = 6;
     }
 }
 
@@ -117,7 +117,7 @@ void Pendant::setAxisFromEncoder(long newVal){
 uint8_t Pendant::getIdxCurAxis(bool resetChanged) {
     if (resetChanged)
         curAxisChanged = false;
-    return curIdxAxis;
+    return _curIdxAxis;
 }
 
 
@@ -125,16 +125,16 @@ void Pendant::setAxisFromWheelMode(wheel_mode_t newWheelMode){
     uint8_t newIdxAxis = getAxisIdxFromWheelMode(newWheelMode);
     //appendLog("setAxisFromWheelMode(0x%.2X)=%u\n", newWheelMode, newIdxAxis);
     if (newIdxAxis < 7){
-        curAxisChanged |= curIdxAxis != newIdxAxis;
-        curIdxAxis = newIdxAxis;
+        curAxisChanged |= _curIdxAxis != newIdxAxis;
+        _curIdxAxis = newIdxAxis;
     }else
         appendLog("Error setting axis for %u\n", newWheelMode);
 }
 
 
 wheel_mode_t Pendant::getCurAxisWheelMode(){
-    if (curIdxAxis < 7){
-        return AXIS_CODE[curIdxAxis].wheel_mode;
+    if (_curIdxAxis < 7){
+        return AXIS_CODE[_curIdxAxis].wheel_mode;
     } else {
         return wheel_mode_t::STATE_OFF;
     }
@@ -221,32 +221,31 @@ void Pendant::setPosAxis(pos_t *newPos){
             tmp_frac = newPos[idxAxis].p_frac;
         }
 
-        posAxisChanged[idxAxis] = (curPosAxis[idxAxis].p_int != tmp_int ) ||
-                                  (curPosAxis[idxAxis].p_frac != tmp_frac);
+        posAxisChanged[idxAxis] = (_curPosAxis[idxAxis].p_int != tmp_int ) ||
+                                  (_curPosAxis[idxAxis].p_frac != tmp_frac);
         
-        curPosAxis[idxAxis].p_int = tmp_int;
-        curPosAxis[idxAxis].p_frac = tmp_frac;
+        _curPosAxis[idxAxis].p_int = tmp_int;
+        _curPosAxis[idxAxis].p_frac = tmp_frac;
     }
 }
 
 
 posAxis_t Pendant::getAxisPos(uint8_t idxAxis){
     posAxisChanged[idxAxis] = false;
-    return curPosAxis[idxAxis];
+    return _curPosAxis[idxAxis];
 }
 
 
 int Pendant::getRpm(){
     rpmChanged = false;
-
-    int tmpRpm = curRpm;
-    return tmpRpm;
+    return _curRpm;
 }
 
 
 void Pendant::setRpm(int newRpm){
-    if (curRpm != newRpm){
-        curRpm = newRpm;
+    if (_curRpm != newRpm){
+        //appendLog("Rpm %lu, new=%lu\n", _curRpm, newRpm);
+        _curRpm = newRpm;
         rpmChanged = true;
     }
 }
@@ -254,51 +253,45 @@ void Pendant::setRpm(int newRpm){
 
 int Pendant::getFeed(){
     _feedChanged = false;
-
-    int tmpFeed = curFeed;
-    return tmpFeed;
+    return _curFeed;
 }
 
 
 void Pendant::setFeed(int newFeed){
-    if (curFeed != newFeed){
-        curFeed = newFeed;
+    if (_curFeed != newFeed){
+        _curFeed = newFeed;
         _feedChanged = true;
     }
 }
 
 int Pendant::getFeedOvr(){
     _feedOvrChanged = false;
-    
-    int tmpFeedOvr = _curFeedOvr;
-    return tmpFeedOvr;
+    return _curFeedOvr;
 }
 
 
 void Pendant::setFeedOvr(uint16_t newFeedOvr){
-    if (_curFeedOvr != newFeedOvr){
-        //appendLog("setFeedOvr:%u new:%u\n", _curFeedOvr, newFeedOvr);
+    if ((_curFeedOvr != newFeedOvr) && (newFeedOvr <= 120)){
+        appendLog("setFeedOvr:%u new:%u\n", _curFeedOvr, newFeedOvr);
         _curFeedOvr = newFeedOvr;
         _feedOvrChanged = true;
-        print_hex();
+        //print_hex();
     }
 }
 
 
 int Pendant::getSpeedOvr(){
     _speedOvrChanged = false;
-
-    int tmpOvrChanged = tmpOvrChanged;
-    return tmpOvrChanged;
+    return _curSpeedOvr;
 }
 
 
 void Pendant::setSpeedOvr(uint16_t newSpeedOvr){
-    if (_curSpeedOvr != newSpeedOvr){
-        //appendLog("setSpeedOvr:%u new:%u\n", _curSpeedOvr, newSpeedOvr);
+    if ((_curSpeedOvr != newSpeedOvr) && (newSpeedOvr <= 120)){
+        appendLog("setSpeedOvr:%u new:%u\n", _curSpeedOvr, newSpeedOvr);
         _curSpeedOvr = newSpeedOvr;
         _speedOvrChanged = true;
-        print_hex();
+        //print_hex();
     }
 }
 

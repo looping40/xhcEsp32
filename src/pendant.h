@@ -80,16 +80,16 @@ class Pendant {
     void setSpeedOvr(uint16_t newSpeedOvr);
 
   private:
-    int8_t curIdxAxis = 0;         //value in [0..6]
+    int8_t _curIdxAxis = 0;         //value in [0..6]
     bool curAxisChanged = false;
 
-    posAxis_t curPosAxis[6];
+    posAxis_t _curPosAxis[6];
     bool posAxisChanged[6];
 
-    uint16_t curRpm;
+    uint16_t _curRpm;
     bool rpmChanged = false; 
 
-    uint16_t curFeed;
+    uint16_t _curFeed;
     bool _feedChanged = false;
 
     uint16_t _curFeedOvr = 0;

@@ -7,8 +7,8 @@
 #include "USBHID_HXC04.h"
 #include "Report_buttons.h"
 
-extern String COORD_SYS[9];
-extern const String AXIS[5];
+//extern String COORD_SYS[9];
+//extern const String AXIS[5];
 extern const float STEPS[7];
 
 extern long deltaWheel;
