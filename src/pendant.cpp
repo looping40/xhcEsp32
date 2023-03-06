@@ -9,6 +9,31 @@ const int8_t STEP_MULT_IMAGES[11] = {-1, 0, -1, 1, -1, -1, -1, -1, 2, -1, 3};
 
 Pendant pendant;
 
+void IRAM_ATTR onTimerWheel(){
+  pendant.calcSpeed(encWheel.read());
+}
+
+
+void Pendant::calcSpeed(long newWheelCount){
+    _wheelSpeed = (newWheelCount - _oldWheelCount) >> 2;
+    
+    if (_wheelSpeed > 10)
+        _wheelSpeed = 10;
+    else if (_wheelSpeed < -10)
+        _wheelSpeed = -10;
+
+    _oldWheelCount = newWheelCount;
+}
+
+
+Pendant::Pendant(){
+    _timerWheel = timerBegin(0, 80, true);
+    timerAttachInterrupt(_timerWheel, &onTimerWheel, true);
+    timerAlarmWrite(_timerWheel, 40000, true);      //40ms period
+    timerAlarmEnable(_timerWheel);
+}
+
+
 bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
 #define TMP_BUFF_SIZE   42
 #define CHUNK_SIZE      7
@@ -52,7 +77,7 @@ bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
 
   magic_found = 0;
   
-  memcpy( &out_report, &tmp_buff, sizeof(out_report));
+  memcpy( &_out_report, &tmp_buff, sizeof(_out_report));
 
   #ifdef SHOW_HID_PACKET
   appendLog("Receiving: ");
@@ -63,29 +88,33 @@ bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
 
   update();
 
+  _doSendUsb = true;
   return true;
 }
 
 void Pendant::update(){
-    setPosAxis(&out_report.pos[0]);
-    setRpm(out_report.sspeed);
-    setFeed(out_report.feedrate);
-    setSpeedOvr(out_report.sspeed_ovr);
-    setFeedOvr(out_report.feedrate_ovr);
-    setStepMultIdx(out_report.step_mul);
+    setPosAxis(&_out_report.pos[0]);
+    setRpm(_out_report.sspeed);
+    setFeed(_out_report.feedrate);
+    setSpeedOvr(_out_report.sspeed_ovr);
+    setFeedOvr(_out_report.feedrate_ovr);
+    setStepMultIdx(_out_report.step_mul);
 }
 
 void Pendant::send(){
+  if (!_doSendUsb)
+    return;
+
   // update XOR key
-  in_report.xor_day = out_report.day ^ in_report.btn_1;
+  _in_report.xor_day = _out_report.day ^ _in_report.btn_1;
 
   //Set button pressed if needed
-  in_report.btn_1 = report_btns.get(0);
-  in_report.btn_2 = report_btns.get(1);
+  _in_report.btn_1 = report_btns.get(0);
+  _in_report.btn_2 = report_btns.get(1);
     
-  size_t sent = Vendor.write((const uint8_t*)(&in_report), sizeof(in_report));
-  if (sent == sizeof(in_report)){
-    //Serial.printf( "Vendor write succeeded(%u)\n", sent);
+  size_t sent = HidVendor.write((const uint8_t*)(&_in_report), sizeof(_in_report));
+  if (sent == sizeof(_in_report)){
+    //Serial.printf( "HidVendor write succeeded(%u)\n", sent);
     #ifdef SHOW_HID_PACKET
     appendLog("Sending: ");
     uint8_t *pInt = (uint8_t*)(&in_report);
@@ -96,8 +125,10 @@ void Pendant::send(){
     appendLog("\n");
     #endif
   }else{
-    appendLog( "Vendor write failled req(%u) != sent(%u)\n", sizeof(in_report), sent);
+    appendLog( "HidVendor write failled req(%u) != sent(%u)\n", sizeof(_in_report), sent);
   }
+
+  _doSendUsb = false;
 }
 
 
@@ -175,31 +206,31 @@ uint8_t Pendant::getAxisIdxFromWheelMode(wheel_mode_t aWheelMode){
 
 void Pendant::print_values(){
   appendLog("\nwhb04_out_data\n");
-  appendLog("magic:0x%Lx\n", out_report.magic);
-  appendLog("day:%u\n", out_report.day);
+  appendLog("magic:0x%Lx\n", _out_report.magic);
+  appendLog("day:%u\n", _out_report.day);
   for(uint8_t i=0;i<6;i++){
     appendLog("pos[%u]:%ld,%ld\n", i, pendant.getAxisPos(i).p_int, pendant.getAxisPos(i).p_frac); 
   }
-  appendLog("feedrate_ovr:%lu\n",  out_report.feedrate_ovr);
-  appendLog("sspeed_ovr:%lu\n",  out_report.sspeed_ovr);
-  appendLog("feedrate:%lu\n",  out_report.feedrate);
-  appendLog("sspeed:%lu\n",  out_report.sspeed);
-  appendLog("step_mul:%u\n",  out_report.step_mul);
-  appendLog("state:%u\n",  out_report.state);
+  appendLog("feedrate_ovr:%lu\n",  _out_report.feedrate_ovr);
+  appendLog("sspeed_ovr:%lu\n",  _out_report.sspeed_ovr);
+  appendLog("feedrate:%lu\n",  _out_report.feedrate);
+  appendLog("sspeed:%lu\n",  _out_report.sspeed);
+  appendLog("step_mul:%u\n",  _out_report.step_mul);
+  appendLog("state:%u\n",  _out_report.state);
 
   appendLog("\nwhb04_in_data\n");
-  appendLog("btn_1:%u\n", in_report.btn_1);
-  appendLog("btn_2:%u\n", in_report.btn_2);
-  appendLog("wheel_mode:0x%.2X\n", in_report.wheel_mode);
-  appendLog("wheel:%d\n", in_report.wheel);
-  appendLog("xor_day:%u\n", in_report.xor_day);
+  appendLog("btn_1:%u\n", _in_report.btn_1);
+  appendLog("btn_2:%u\n", _in_report.btn_2);
+  appendLog("wheel_mode:0x%.2X\n", _in_report.wheel_mode);
+  appendLog("wheel:%d\n", _in_report.wheel);
+  appendLog("xor_day:%u\n", _in_report.xor_day);
 }
 
 
 void Pendant::print_hex(){
-  uint8_t* ptr = (uint8_t*)&out_report;
+  uint8_t* ptr = (uint8_t*)&_out_report;
   appendLog("Recv: ");
-  for(int i=0;i<sizeof(out_report);i++){
+  for(int i=0;i<sizeof(_out_report);i++){
     appendLog("%.2x ", *ptr);
     ptr++;
   }
@@ -207,7 +238,7 @@ void Pendant::print_hex(){
 }
 
 
-void Pendant::setPosAxis(pos_t *newPos){
+void Pendant::setPosAxis(posAxis_t *newPos){
     static int16_t tmp_int;
     static int16_t tmp_frac;
 
@@ -310,3 +341,12 @@ uint8_t Pendant::getIdxStepMult(){
     return _stepMultIdx;
 }
 
+
+void Pendant::setReport_wheelMode(wheel_mode_t newWheelMode){
+    _in_report.wheel_mode = newWheelMode;
+}
+
+
+void Pendant::setReport_wheelSpeed(int8_t newSpeed){
+    _in_report.wheel = newSpeed;
+}

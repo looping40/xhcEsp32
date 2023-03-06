@@ -8,8 +8,7 @@
 #include <esp_wifi.h>
 #include "driver/adc.h"
 
-
-static bool sendUsbPacket = false;
+USBHIDXHC04ESP32 HidVendor(sizeof(whb0x_in_data));
 
 static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data){
   //Serial.printf("INO vendorEventCallback %u\n", event_base);
@@ -27,19 +26,15 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
         break;
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
-        //log_d("vendorEventCallback->");
-        if (pendant.recev((arduino_usb_hid_vendor_event_data_t*)event_data)){
-          //pendant.update();
-          sendUsbPacket = true;
-          //log_d("vendorEventCallback<-");
-        }
+        pendant.recev((arduino_usb_hid_vendor_event_data_t*)event_data);
         break;
 
       case ARDUINO_USB_HID_VENDOR_OUTPUT_EVENT:
-        Serial.printf("HID VENDOR OUTPUT: len:%u\n", data->len);
+        appendLog("HID VENDOR OUTPUT: len:%u\n", data->len);
         for(uint16_t i=0; i<data->len; i++){
-          Serial.write(Vendor.read());
+          appendLog(" %.2X", HidVendor.read());
         }
+        appendLog("\n");
         break;
       
       default:
@@ -51,8 +46,8 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
 
 void setup() {
-  Vendor.onEvent(vendorEventCallback);
-  Vendor.begin();
+  HidVendor.onEvent(vendorEventCallback);
+  HidVendor.begin();
 
   USB.usbVersion(0x0110);
   USB.usbClass(0);
@@ -66,7 +61,7 @@ void setup() {
   USB.serialNumber("12345");
   USB.begin();
 
-  adc_power_off();//adc_power_release();
+  adc_power_off();        //adc_power_release();
   WiFi.disconnect(true);  // Disconnect from the network
   WiFi.mode(WIFI_OFF);    // Switch WiFi off
 }
@@ -74,9 +69,9 @@ void setup() {
 char receivedChar;
 
 void loop() {
-  long newWheel = encWheel.read();
+  /*long newWheel = encWheel.read();
   deltaWheel = newWheel - oldWheelPos;
-  oldWheelPos = newWheel;
+  oldWheelPos = newWheel;*/
   //if (deltaWheel)
   //  appendLog("deltaWheel:%d %d\n", deltaWheel, newWheel);
   
@@ -148,16 +143,13 @@ void loop() {
     }
     
     if (receivedChar == '.'){
-      appendLog("Simu deltaWheel 4\n");
-      deltaWheel = 4;
+      appendLog("Simu WheelSpeed 4\n");
+      pendant.setReport_wheelSpeed(6);
     }
   }
 
-  if(sendUsbPacket){
-    pendant.send();
-    sendUsbPacket = 0;
-  }
-
+  pendant.send();
+  
   fsm_task();
 
 }

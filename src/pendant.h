@@ -39,9 +39,37 @@ typedef struct {
 }posAxis_t;
 
 
+typedef struct __attribute__((packed))  {
+  /* header of our packet */
+  uint16_t magic; 
+  /* day of the month .. funny i know*/
+  uint8_t day;
+
+  posAxis_t pos[6];
+
+  /* speed */
+  uint16_t feedrate_ovr;
+  uint16_t sspeed_ovr;
+  uint16_t feedrate;
+  uint16_t sspeed;
+
+  uint8_t step_mul;
+  uint8_t state;
+} whb04_out_data;
+
+typedef struct __attribute__((packed)) {
+  uint8_t btn_1;
+  uint8_t btn_2;
+  uint8_t wheel_mode;
+  int8_t wheel;
+ uint8_t xor_day;
+} whb0x_in_data;
+
+
 class Pendant {  
   public:
-    //Pendant();
+    Pendant();
+
     void setAxisFromEncoder( long newVal);
     void setAxisFromWheelMode(wheel_mode_t newWheelMode);
     wheel_mode_t getCurAxisWheelMode();
@@ -59,7 +87,7 @@ class Pendant {
     void print_values();
     void print_hex();
 
-    void setPosAxis(pos_t *newPos);
+    void setPosAxis(posAxis_t *newPos);
     bool getAxisPosChanged(uint8_t idxAxis){return posAxisChanged[idxAxis];};
     posAxis_t getAxisPos(uint8_t idxAxis);
 
@@ -79,7 +107,23 @@ class Pendant {
     int getSpeedOvr();
     void setSpeedOvr(uint16_t newSpeedOvr);
 
+    //report_in
+    void setReport_wheelMode(wheel_mode_t newWheelMode);
+    void setReport_wheelSpeed(int8_t newCount);
+
+    //wheel
+    void calcSpeed(long newWheelCount);
+    int8_t getWheelSpeed() {return _wheelSpeed;};
+
   private:
+    whb0x_in_data _in_report = { 0 };
+    whb04_out_data _out_report = { 0 };
+
+    hw_timer_t *_timerWheel = NULL;
+    long _oldWheelCount;
+
+    bool _doSendUsb = false;
+
     int8_t _curIdxAxis = 0;         //value in [0..6]
     bool curAxisChanged = false;
 
@@ -100,6 +144,8 @@ class Pendant {
 
     uint8_t _stepMultIdx = 0;
     bool _stepMultIdxChanged = false;
+
+    int8_t _wheelSpeed;  //-10 .. +10
 };
 
 

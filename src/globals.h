@@ -7,15 +7,11 @@
 #include "USBHID_HXC04.h"
 #include "Report_buttons.h"
 
-//extern String COORD_SYS[9];
-//extern const String AXIS[5];
 extern const float STEPS[7];
 
-extern long deltaWheel;
 extern long deltaEncLeft;
 extern long deltaEncRight;
 
-extern long oldWheelPos;
 extern long oldEncLeft;
 extern long oldEncRight;
 
@@ -46,17 +42,6 @@ extern Encoder encRight;
  
 #define NB_AXIS 3
 
-typedef struct {
-  int feedOvr;
-  int spindleOvr;
-  int curAxis;
-  int curStepSize;
-
-  int home_axis;
-  int curCoordSys;
-  float offset[NB_AXIS];
-}config;
-extern config cfg;
 
 enum en_button{
   en_Jaune,
@@ -92,42 +77,8 @@ typedef struct {
 }axisCode_t;
 extern const axisCode_t AXIS_CODE[7];
 
-typedef struct{
-  uint16_t p_int;
-  uint16_t p_frac;
-}pos_t;
 
-typedef struct __attribute__((packed))  {
-  /* header of our packet */
-  uint16_t magic; 
-  /* day of the month .. funny i know*/
-  uint8_t day;
-
-  pos_t pos[6];
-
-  /* speed */
-  uint16_t feedrate_ovr;
-  uint16_t sspeed_ovr;
-  uint16_t feedrate;
-  uint16_t sspeed;
-
-  uint8_t step_mul;
-  uint8_t state;
-} whb04_out_data;
-
-typedef struct __attribute__((packed)) {
-  uint8_t	btn_1;
-  uint8_t	btn_2;
-  uint8_t	wheel_mode;
-  int8_t wheel;
- uint8_t	xor_day;
-} whb0x_in_data;
-
-
-extern whb04_out_data out_report;
-extern whb0x_in_data in_report;
-
-extern USBHIDXHC04ESP32 Vendor;
+extern USBHIDXHC04ESP32 HidVendor;
 
 #define RXD2 1
 #define TXD2 2

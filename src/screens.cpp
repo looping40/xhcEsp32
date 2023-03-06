@@ -101,9 +101,6 @@ void State_init::on_enter(){
                      CDE_MAIN,
                      NULL);                                       
 
-  memset(&cfg,'\0',sizeof(cfg));
-  cfg.feedOvr = 400;
-  cfg.spindleOvr = 400;
 
   btBleu.begin();
   btJaune.begin();
@@ -169,8 +166,8 @@ void State_main::on_enter(){
 
 void State_main::on_state(){
   //Manage axis selection
-  pendant.setAxisFromEncoder(getNextIdxAxis(pendant.getIdxCurAxis(), deltaEncLeft));
-  in_report.wheel_mode = pendant.getCurAxisWheelMode();
+  pendant.setAxisFromEncoder(getNextIdxAxis(pendant.getIdxCurAxis(), deltaEncLeft));  
+  pendant.setReport_wheelMode(pendant.getCurAxisWheelMode());//in_report.wheel_mode = pendant.getCurAxisWheelMode();
 
   //Manage step multiplier
   //pendant.setStepMultIdx(out_report.step_mul);
@@ -193,7 +190,7 @@ void State_main::on_state(){
   } 
 
   //Manage wheel
-  in_report.wheel = deltaWheel;
+  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());// in_report.wheel = deltaWheel;
 
   if (btBleu.pressed()){
     appendLog("requesting OVERRIDE_FEED\n");
@@ -353,12 +350,12 @@ void State_override_feed::on_enter(){
   savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
   //appendLog("saving WheelMode=0x%.2X\n", savedCurAxisWheelMode);
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_FEED);
-  in_report.wheel_mode = wheel_mode_t::ADJ_FEED;
+   pendant.setReport_wheelMode(wheel_mode_t::ADJ_FEED);//in_report.wheel_mode = wheel_mode_t::ADJ_FEED;
 }
 
 
 void State_override_feed::on_state(){
-  in_report.wheel = deltaWheel;
+  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());//in_report.wheel = deltaWheel;
   
   #ifdef printDbg
   appendLog("feedOvr: %d\n", deltaWheel);
@@ -374,7 +371,7 @@ void State_override_feed::on_state(){
 void State_override_feed::on_exit(){
   //appendLog("restoring WheelMode=0x%.2X\n", savedCurAxisWheelMode);
   pendant.setAxisFromWheelMode(savedCurAxisWheelMode);
-  in_report.wheel_mode = savedCurAxisWheelMode;
+  pendant.setReport_wheelMode(savedCurAxisWheelMode);//in_report.wheel_mode = savedCurAxisWheelMode;
 }
 
 void State_override_feed::update_screen(){
@@ -406,53 +403,21 @@ void State_override_spindle::on_enter(){
   appendLog("j0.val=%u\n", pendant.getSpeedOvr());
   savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_SPINDLE);
-  in_report.wheel_mode = wheel_mode_t::ADJ_SPINDLE;
+  pendant.setReport_wheelMode(wheel_mode_t::ADJ_SPINDLE);//in_report.wheel_mode = wheel_mode_t::ADJ_SPINDLE;
 }
 
 void State_override_spindle::on_state(){
-  in_report.wheel = 0;
-  if (deltaWheel) {
-    pendant.setSpeedOvr(deltaWheel);
-    in_report.wheel = deltaWheel;
+  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());//in_report.wheel = 0;
 
-    cfg.spindleOvr += deltaWheel;
-
-    if (cfg.spindleOvr <0 ){
-      cfg.spindleOvr = 0;
-    }else if (cfg.spindleOvr > 400){
-      cfg.spindleOvr = 400;
-    }
-
-    #ifdef printDbg
-    appendLog("spindleOvr: %d\n", deltaWheel);
-    #endif
-    
-    //sendToScreen ("j0.val=" + String(cfg.spindleOvr>>2));
-    //sendToScreen ("n0.val=" + String(cfg.spindleOvr>>2));
-  }   
-
-  if (btJaune.released()){
-    //isBtReady[en_Jaune] = true;
-    //Serial.println("ready");
+  if (btVert.pressed() || btJaune.pressed()){
+    fsm_cde.set(CDE_MAIN); 
   }
-
-  //if(isBtReady[en_Vert]){ 
-    if (btVert.pressed()){
-      //res = bt_Ok;
-      fsm_cde.set(CDE_MAIN); 
-    }
-
-    if (btJaune.pressed()){
-      //res = bt_Cancel;
-      fsm_cde.set(CDE_MAIN); 
-    }
-  //}  
 }
 
 
 void State_override_spindle::on_exit(){
   pendant.setAxisFromWheelMode(savedCurAxisWheelMode);
-  in_report.wheel_mode = savedCurAxisWheelMode;
+  pendant.setReport_wheelMode(savedCurAxisWheelMode);//in_report.wheel_mode = savedCurAxisWheelMode;
 }
 
 
@@ -476,6 +441,7 @@ void State_home_axis::on_enter(){
   #endif
   sendToScreen ("page 4");  
 }
+
 
 void State_home_axis::on_state(){
   if (deltaEncLeft) {
@@ -545,6 +511,7 @@ void State_home_axis::update_screen(){
   #endif
 }
 
+
 //*********************************** TouchOff_axis **************************//
 void State_touchOff_axis::on_enter(){
   //isBtReady[en_Pad2] = true;
@@ -568,6 +535,7 @@ void State_touchOff_axis::on_enter(){
   }*/
 }
 
+
 void State_touchOff_axis::on_state(){
   if (deltaEncLeft) {
     for(int i=0;i<5;i++){
@@ -582,7 +550,7 @@ void State_touchOff_axis::on_state(){
       idxCurAxis = 4;
     }
     sendToScreen ("r" + String(idxCurAxis) + ".val=1");
-    in_report.wheel_mode = idxCurAxis;
+    pendant.setReport_wheelMode((wheel_mode_t)idxCurAxis);//in_report.wheel_mode = idxCurAxis;
   }
 
   if(btEncLeft.pressed()){
