@@ -207,7 +207,7 @@ void State_main::on_state(){
   } 
   
   if (btPad2.pressed()){
-    if (pendant.getIdxCurAxis()){
+    /*if (pendant.getIdxCurAxis()){
       appendLog("requesting ZERO_AXIS\n");
       fsm_cde.set(CDE_ZERO_AXIS);
     }else{
@@ -215,6 +215,33 @@ void State_main::on_state(){
       sendToScreen("vis t12,1");
       sendToScreen("ti0.en=1");
       appendLog("Select axis for ZERO\n");
+    }*/
+    //Request touchoff for current axis
+    switch (pendant.getCurAxisWheelMode()) {
+    case wheel_mode_t::STATE_OFF :
+      appendLog("Zero all axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO);
+      break;
+
+    case wheel_mode_t::X_DIR :
+      appendLog("Zero X axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO);
+      break;
+
+    case wheel_mode_t::Y_DIR :
+      appendLog("Zero Y axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO);
+      break;
+
+    case wheel_mode_t::Z_DIR :
+      appendLog("Zero Z axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO);
+      break;
+    
+    case wheel_mode_t::A_DIR :
+      appendLog("Zero A axis\n");
+      report_btns.press(&btEncLeft, BUTTON_ZERO);
+      break;
     }
   }
   
