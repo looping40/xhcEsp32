@@ -86,4 +86,6 @@ extern USBHIDXHC04ESP32 HidVendor;
 #define MY_REPORTID_IN 0x04
 #define MY_REPORTID_OUT 0x06
 
+void sendToScreen(String msg);
+
 #endif

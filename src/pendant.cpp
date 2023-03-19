@@ -303,7 +303,7 @@ int Pendant::getFeedOvr(){
 
 void Pendant::setFeedOvr(uint16_t newFeedOvr){
     if ((_curFeedOvr != newFeedOvr) && (newFeedOvr <= 120)){
-        appendLog("setFeedOvr:%u new:%u\n", _curFeedOvr, newFeedOvr);
+        //appendLog("setFeedOvr:%u new:%u\n", _curFeedOvr, newFeedOvr);
         _curFeedOvr = newFeedOvr;
         _feedOvrChanged = true;
         //print_hex();
@@ -319,7 +319,7 @@ int Pendant::getSpeedOvr(){
 
 void Pendant::setSpeedOvr(uint16_t newSpeedOvr){
     if ((_curSpeedOvr != newSpeedOvr) && (newSpeedOvr <= 120)){
-        appendLog("setSpeedOvr:%u new:%u\n", _curSpeedOvr, newSpeedOvr);
+        //appendLog("setSpeedOvr:%u new:%u\n", _curSpeedOvr, newSpeedOvr);
         _curSpeedOvr = newSpeedOvr;
         _speedOvrChanged = true;
         //print_hex();

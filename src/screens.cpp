@@ -5,32 +5,57 @@
 #include "globals.h"
 #include "pendant.h"
 #include "Report_buttons.h"
+#include "toolbar.h"
+#include "cde_fsm.h"
 
 //#define printDbg
-//#define DBG_FSM
+#define DBG_FSM
 
-void sendToScreen(String msg){
-  Serial1.print(msg + char(0xFF) + char(0xFF) + char(0xFF));
-   //Serial1.write( 0xFF); Serial1.write( 0xFF); Serial1.write( 0xFF);
-}
-
+State_toolbar_init state_toolbar_init;
+State_toolbar_0 state_toolbar_0;
+State_toolbar_1 state_toolbar_1;
+Fsm_toolbar fsmToolbar(&state_toolbar_init);
 
 State_init state_init;
 State_main state_main;
 State_override_feed state_override_feed;
 State_override_spindle state_override_spindle;
 State_home_axis state_home_axis;
-State_touchOff_axis state_touchOff_axis;
-
+State_setZero_axis state_touchOff_axis;
+State_gotoZero_axis state_gotoZero_axis;
 Fsm_xhc04 fsmScreen(&state_init);
 
-Fsm_xhc04::Fsm_xhc04(State* initial_state) : Fsm(initial_state){
+
+void fsm_task(){
+  cde_fsm cde = fsm_cde.get();
+  if (cde != NO_CDE){
+    #ifdef DBG_FSM
+    appendLog("FSM sending cde=%u\n", cde);
+    #endif
+    fsmScreen.trigger(cde);
+    fsmToolbar.trigger(cde);
+  }
+  
+  fsmButton.run_machine();
+  fsmScreen.run_machine();
+  fsmToolbar.run_machine();
+  report_btns.release_keys();
 }
+
+
+//*********************************** Fsm_xhc04  **************************//
+Fsm_xhc04::Fsm_xhc04(State* initial_state) : Fsm(initial_state){
+  #ifdef DBG_FSM
+  appendLog("Fsm_xhc04::Fsm_xhc04 with initial_state %p\n", initial_state);
+  #endif  
+}
+
 
 void Fsm_xhc04::run_machine(){
   Fsm::run_machine();
   update_screen();
 }
+
 
 void Fsm_xhc04::update_screen(){
   State* curr_state = getCurrentState();
@@ -40,25 +65,63 @@ void Fsm_xhc04::update_screen(){
     appendLog("update_screen failed: no state\n");
 }
 
-Cde_fsm fsm_cde;
 
-void fsm_task(){
-  cde_fsm cde = fsm_cde.get();
-  if (cde != NO_CDE){
-    #ifdef DBG_FSM
-    appendLog("FSM sending cde=%u\n", cde);
-    #endif
-    fsmScreen.trigger(cde);
-  }
-  
-  fsmButton.run_machine();
-  fsmScreen.run_machine();
-  report_btns.release_keys();
+//*********************************** State_xhc04 **************************//
+uint8_t State_xhc04::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
+  if (!delta)
+    return curIdx;
+
+  if (delta > 0)
+    while (( curIdx < (sizeof(STEP_MULT)/sizeof(STEP_MULT[0]))-1) && delta){
+      curIdx++;
+      if (STEP_MULT[curIdx].idx_image)
+        delta--;
+      if (!delta)
+        break;
+    }
+
+  if (delta < 0)
+    while ( (curIdx>1) && delta){
+      curIdx--;
+      if (STEP_MULT[curIdx].idx_image)
+        delta++;
+      if (!delta)
+        break;
+    }
+
+  return curIdx;
 }
+
+
+uint8_t State_xhc04::getNextIdxAxis(uint8_t curIdx, int8_t delta){
+  if (!delta)
+    return curIdx;
+    
+  if (delta > 0){
+    while (( curIdx < (sizeof(AXIS_CODE)/sizeof(AXIS_CODE[0]))-1) && (delta>0)){
+      curIdx++;
+      if ((AXIS_CODE[ curIdx].wheel_mode != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_FEED))
+        delta--;
+    }
+    //appendLog("+curIdx=%u\n", curIdx);
+  }
+
+  if (delta < 0){
+    while ( (curIdx>=1) && (delta < 0)){
+      curIdx--;
+      if ((AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_FEED))
+        delta++;
+    }
+    //appendLog("-curIdx=%u\n", curIdx);
+  }
+
+  return curIdx;
+}
+
+
 
 //*********************************** Init **************************//
 void State_init::on_enter(){
-  Serial.begin(230400); 
   Serial1.begin(9600, SERIAL_8N1, RXD2, TXD2); 
   
   #ifdef DBG_FSM
@@ -94,12 +157,20 @@ void State_init::on_enter(){
                      NULL); 
 
   fsmScreen.add_transition(&state_main, &state_touchOff_axis,
-                     CDE_ZERO_AXIS,
+                     CDE_SET_ZERO_AXIS,
                      NULL);
 
   fsmScreen.add_transition(&state_touchOff_axis, &state_main,
                      CDE_MAIN,
-                     NULL);                                       
+                     NULL);
+
+  fsmScreen.add_transition(&state_main, &state_gotoZero_axis,
+                     CDE_GOTO_ZERO_AXIS,
+                     NULL);
+
+  fsmScreen.add_transition(&state_gotoZero_axis, &state_main,
+                     CDE_MAIN,
+                     NULL);
 
 
   btBleu.begin();
@@ -120,12 +191,12 @@ void State_init::on_enter(){
   Serial1.begin(115200, SERIAL_8N1, RXD2, TXD2); 
   delay(2000);
 
-  fsmScreen.run_machine(); 
+  //fsmScreen.run_machine(); 
 
   fsm_cde.set( CDE_MAIN );
-
+  
   #ifdef DBG_FSM
-  appendLog ("fsm int done.\n");
+  appendLog ("fsmScreen init done.\n");
   #endif 
 }
 
@@ -133,7 +204,7 @@ void State_init::on_enter(){
 //*********************************** Main **************************//
 void State_main::on_enter(){
   #ifdef DBG_FSM
-  appendLog("page main\n");
+  appendLog("State_main::on_enter\n");
   #endif 
   sendToScreen ("page 0");
 
@@ -163,27 +234,30 @@ void State_main::on_enter(){
 
   sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
 
+  fsmToolbar.update_toolbar();
+
   appendLog("On Main\n");
 }
 
 void State_main::on_state(){
   //Manage axis selection
   pendant.setAxisFromEncoder(getNextIdxAxis(pendant.getIdxCurAxis(), deltaEncLeft));  
-  pendant.setReport_wheelMode(pendant.getCurAxisWheelMode());//in_report.wheel_mode = pendant.getCurAxisWheelMode();
+  pendant.setReport_wheelMode(pendant.getCurAxisWheelMode());
 
   //Manage step multiplier
-  if (!idxTargetStepMult)
-    idxTargetStepMult = pendant.getStepMultIdx();   //init
+  if (!getIdxTargetStepMult())
+    setIdxTargetStepMult( pendant.getStepMultIdx());   //init
   else
-    idxTargetStepMult = getNextIdxStepMult(idxTargetStepMult, deltaEncRight);
+    setIdxTargetStepMult( getNextIdxStepMult(getIdxTargetStepMult(), deltaEncRight));
 
-  if(idxTargetStepMult >  pendant.getStepMultIdx()){
+  //Manage step multiplier
+  if(getIdxTargetStepMult() >  pendant.getStepMultIdx()){
     //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getStepMultIdx());
     if(report_btns.press(&fsmButton, BUTTON_STEP_UP)){
       appendLog("Pressed BUTTON_STEP_UP\n");
     }
   }
-  if (idxTargetStepMult < pendant.getStepMultIdx() ){
+  if (getIdxTargetStepMult() < pendant.getStepMultIdx() ){
     //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getStepMultIdx());
     if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN)){
       appendLog("Pressed BUTTON_STEP_DOWN\n");
@@ -191,15 +265,28 @@ void State_main::on_state(){
   } 
 
   //Manage wheel
-  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());// in_report.wheel = deltaWheel;
+  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());
 
-  if (btBleu.pressed()){
+  //Manage toolbar
+  if (btVert.pressed()){
+    if (curToolbar == 0){
+      appendLog("Toolbar set to 1\n");
+      fsm_cde.set(CDE_TB_1);
+      curToolbar = 1;
+    }else{
+      appendLog("Toolbar set to 0\n");
+      fsm_cde.set(CDE_TB_0);
+      curToolbar = 0;
+    }
+  }
+
+  /*if (btBleu.pressed()){
     appendLog("requesting OVERRIDE_FEED\n");
     fsm_cde.set(CDE_OVERRIDE_FEED);
   } else if (btJaune.pressed()){
     appendLog("requesting OVERRIDE_SPINDLE\n");
     fsm_cde.set(CDE_OVERRIDE_SPINDLE);
-  } 
+  }
   
   if (btPad1.pressed()){
     appendLog("requesting HOME_AXIS\n");
@@ -207,42 +294,13 @@ void State_main::on_state(){
   } 
   
   if (btPad2.pressed()){
-    /*if (pendant.getIdxCurAxis()){
-      appendLog("requesting ZERO_AXIS\n");
-      fsm_cde.set(CDE_ZERO_AXIS);
-    }else{
-      //Show message : "select axis to zero"
-      sendToScreen("vis t12,1");
-      sendToScreen("ti0.en=1");
-      appendLog("Select axis for ZERO\n");
-    }*/
-    //Request touchoff for current axis
-    switch (pendant.getCurAxisWheelMode()) {
-    case wheel_mode_t::STATE_OFF :
-      appendLog("Zero all axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO);
-      break;
+    //Request SetZero for current axis
+    appendLog("requesting SET ZERO AXIS\n");
+    fsm_cde.set(CDE_SET_ZERO_AXIS);
 
-    case wheel_mode_t::X_DIR :
-      appendLog("Zero X axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO);
-      break;
-
-    case wheel_mode_t::Y_DIR :
-      appendLog("Zero Y axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO);
-      break;
-
-    case wheel_mode_t::Z_DIR :
-      appendLog("Zero Z axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO);
-      break;
-    
-    case wheel_mode_t::A_DIR :
-      appendLog("Zero A axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO);
-      break;
-    }
+    //Request GotoZero for current axis
+    //appendLog("requesting GOTO ZERO AXIS\n");
+    //fsm_cde.set(CDE_GOTO_ZERO_AXIS);
   }
   
   if (btPad3.pressed()){
@@ -253,7 +311,7 @@ void State_main::on_state(){
   if (btPad4.pressed()){
     appendLog("Pressing button BUTTON_STOP\n");
     report_btns.press(&btPad4, BUTTON_STOP);
-  }
+  }*/
 }
 
 
@@ -329,59 +387,6 @@ void State_main::update_screen(){
   }
 }
 
-
-uint8_t State_main::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
-  if (!delta)
-    return curIdx;
-
-  if (delta > 0)
-    while (( curIdx < (sizeof(STEP_MULT)/sizeof(STEP_MULT[0]))-1) && delta){
-      curIdx++;
-      if (STEP_MULT[curIdx].idx_image)
-        delta--;
-      if (!delta)
-        break;
-    }
-
-  if (delta < 0)
-    while ( (curIdx>1) && delta){
-      curIdx--;
-      if (STEP_MULT[curIdx].idx_image)
-        delta++;
-      if (!delta)
-        break;
-    }
-
-  return curIdx;
-}
-
-
-uint8_t State_main::getNextIdxAxis(uint8_t curIdx, int8_t delta){
-  if (!delta)
-    return curIdx;
-    
-  if (delta > 0){
-    while (( curIdx < (sizeof(AXIS_CODE)/sizeof(AXIS_CODE[0]))-1) && (delta>0)){
-      curIdx++;
-      if ((AXIS_CODE[ curIdx].wheel_mode != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_FEED))
-        delta--;
-    }
-    //appendLog("+curIdx=%u\n", curIdx);
-  }
-
-  if (delta < 0){
-    while ( (curIdx>=1) && (delta < 0)){
-      curIdx--;
-      if ((AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_FEED))
-        delta++;
-    }
-    //appendLog("-curIdx=%u\n", curIdx);
-  }
-
-  return curIdx;
-}
-
-
 //*********************************** Override feed **************************//
 void State_override_feed::on_enter(){
   #ifdef DBG_FSM
@@ -397,7 +402,7 @@ void State_override_feed::on_enter(){
   savedCurIdxStepMult = pendant.getStepMultIdx();
   //appendLog("saving WheelMode=0x%.2X  IdxStepMul=%u\n", savedCurAxisWheelMode, savedCurIdxStepMult);
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_FEED);
-  pendant.setReport_wheelMode(wheel_mode_t::ADJ_FEED);//in_report.wheel_mode = wheel_mode_t::ADJ_FEED;
+  pendant.setReport_wheelMode(wheel_mode_t::ADJ_FEED);
 }
 
 
@@ -408,7 +413,7 @@ void State_override_feed::on_state(){
   appendLog("feedOvr: %d\n", deltaWheel);
   #endif
 
-  if (btVert.pressed() or btBleu.pressed()){
+  if (btJaune.pressed() or btBleu.pressed()){
     //res = bt_Cancel;
     fsm_cde.set(CDE_MAIN); 
   }
@@ -461,7 +466,7 @@ void State_override_spindle::on_enter(){
 void State_override_spindle::on_state(){
   pendant.setReport_wheelSpeed(pendant.getWheelSpeed());//in_report.wheel = 0;
 
-  if (btVert.pressed() || btJaune.pressed()){
+  if (btJaune.pressed() || btJaune.pressed()){
     fsm_cde.set(CDE_MAIN); 
   }
 }
@@ -497,20 +502,8 @@ void State_home_axis::on_enter(){
 
 
 void State_home_axis::on_state(){
-  if (deltaEncLeft) {
-    for(int i=0;i<5;i++){
-      sendToScreen ("r" + String(i) + ".val=0");
-    }
-    
-    idxCurAxis += deltaEncLeft;
-    
-    if (idxCurAxis < 0 ){
-        idxCurAxis = 0;
-    }else if (idxCurAxis > 4){
-      idxCurAxis = 4;
-    }
-    sendToScreen ("r" + String(idxCurAxis) + ".val=1");
-  }
+  pendant.setAxisFromEncoder(getNextIdxAxis(pendant.getIdxCurAxis(), deltaEncLeft));
+  pendant.setReport_wheelMode(pendant.getCurAxisWheelMode());
 
   if(btEncLeft.pressed()){
     #ifdef printDbg
@@ -518,7 +511,7 @@ void State_home_axis::on_state(){
     #endif
     
     //request homing
-    switch(idxCurAxis){
+    switch(pendant.getIdxCurAxis()){
       case 0:
         appendLog("Requesting HOME AXIS All\n");
         report_btns.press(&btEncLeft, BUTTON_HOME);
@@ -535,7 +528,7 @@ void State_home_axis::on_state(){
         break;
 
       case 3:
-        appendLog("Requesting HOME AXIS Z requested\n");
+        appendLog("Requesting HOME AXIS Z\n");
         report_btns.press(&btEncLeft, BUTTON_HOME_Z);
         break;
 
@@ -546,14 +539,7 @@ void State_home_axis::on_state(){
     }    
   }
 
-  if (btPad1.pressed()){
-    //res = bt_Cancel;
-    fsm_cde.set(CDE_MAIN); 
-  }
-
-  if (btVert.pressed()){
-    //res = bt_Ok;
-    //TODO:
+  if (btPad1.pressed() || btPad2.pressed() || btBleu.pressed() || btJaune.pressed()){
     fsm_cde.set(CDE_MAIN); 
   }
 }
@@ -563,49 +549,145 @@ void State_home_axis::update_screen(){
   #ifdef DBG_FSM
   //appendLog("- home_axis::update_screen\n");
   #endif
+
+  uint8_t i = 0;
+  while (i < 7) {
+    switch (i){
+      case 0:
+      case 1:
+      case 2:
+      case 3:
+        if (pendant.getIdxCurAxis() == i){
+          sendToScreen ("r" + String(i) + ".val=1");
+        } else {
+          sendToScreen ("r" + String(i) + ".val=0");
+        }
+        break;
+
+      case 4:
+      case 5:
+        break;
+
+      case 6:
+        if (pendant.getIdxCurAxis() == i){
+          sendToScreen ("r" + String(i-2) + ".val=1");
+        } else {
+          sendToScreen ("r" + String(i-2) + ".val=0");
+        }
+        break;
+    }
+    
+    i++;
+  }
 }
 
 
-//*********************************** TouchOff_axis **************************//
-void State_touchOff_axis::on_enter(){
+//*********************************** SetZero_axis **************************//
+void State_setZero_axis::on_enter(){
   //isBtReady[en_Pad2] = true;
   #ifdef DBG_FSM
   appendLog("page TOUCH OFF AXIS\n");
   #endif
   sendToScreen ("page 3");
-
-  /*switch (in_report.wheel_mode){
-    case 1:
-      sendToScreen ("t1.pco=63488");
-      break;
-
-    case 2:
-      sendToScreen ("t1.pco=1184");
-      break;
-
-    case 3:
-      sendToScreen ("t1.pco=31");
-      break;
-  }*/
 }
 
 
-void State_touchOff_axis::on_state(){
-  if (deltaEncLeft) {
-    for(int i=0;i<5;i++){
-      sendToScreen ("r" + String(i) + ".val=0");
-    }
+void State_setZero_axis::on_state(){
+  //Manage axis selection
+  pendant.setAxisFromEncoder(getNextIdxAxis(pendant.getIdxCurAxis(), deltaEncLeft));  
+  pendant.setReport_wheelMode(pendant.getCurAxisWheelMode());
+
+  if(btEncLeft.pressed()){
+    #ifdef printDbg
+    appendLog("Call touchoff on axis %u\n" + idxCurAxis);
+    #endif
     
-    idxCurAxis += deltaEncLeft;
-    
-    if (idxCurAxis < 0 ){
-        idxCurAxis = 0;
-    }else if (idxCurAxis > 4){
-      idxCurAxis = 4;
-    }
-    sendToScreen ("r" + String(idxCurAxis) + ".val=1");
-    pendant.setReport_wheelMode((wheel_mode_t)idxCurAxis);//in_report.wheel_mode = idxCurAxis;
+    //Request zero for current axis
+    switch (pendant.getIdxCurAxis()) {
+      case 0:
+        appendLog("Zero all axis\n");
+        report_btns.press(&btEncLeft, BUTTON_ZERO);
+        break;
+
+      case 1:
+        appendLog("Zero X axis\n");
+        report_btns.press(&btEncLeft, BUTTON_ZERO);
+        break;
+
+      case 2:
+        appendLog("Zero Y axis\n");
+        report_btns.press(&btEncLeft, BUTTON_ZERO);
+        break;
+
+      case 3:
+        appendLog("Zero Z axis\n");
+        report_btns.press(&btEncLeft, BUTTON_ZERO);
+        break;
+      
+      default:
+        appendLog("Zero A axis\n");
+        report_btns.press(&btEncLeft, BUTTON_ZERO);
+        break;
+      }    
   }
+
+  if (btPad1.pressed() || btPad2.pressed() || btBleu.pressed() || btJaune.pressed()){
+    fsm_cde.set(CDE_MAIN); 
+  }
+}
+
+
+void State_setZero_axis::update_screen(){
+  #ifdef DBG_FSM
+  //appendLog("- touchOff_axis::update_screen\n");
+  #endif
+
+  uint8_t i = 0;
+  while (i < 7) {
+    switch (i){
+      case 0:
+      case 1:
+      case 2:
+      case 3:
+        if (pendant.getIdxCurAxis() == i){
+          sendToScreen ("r" + String(i) + ".val=1");
+        } else {
+          sendToScreen ("r" + String(i) + ".val=0");
+        }
+        break;
+
+      case 4:
+      case 5:
+        break;
+
+      case 6:
+        if (pendant.getIdxCurAxis() == i){
+          sendToScreen ("r" + String(i-2) + ".val=1");
+        } else {
+          sendToScreen ("r" + String(i-2) + ".val=0");
+        }
+        break;
+    }
+    
+    i++;
+  }
+};
+
+
+//*********************************** GotoZero_axis **************************//
+void State_gotoZero_axis::on_enter(){
+  //isBtReady[en_Pad2] = true;
+  #ifdef DBG_FSM
+  appendLog("page TOUCH OFF AXIS\n");
+  #endif
+  sendToScreen ("page 5");
+}
+
+
+void State_gotoZero_axis::on_state(){
+  //Manage axis selection
+  pendant.setAxisFromEncoder(getNextIdxAxis(pendant.getIdxCurAxis(), deltaEncLeft));  
+  pendant.setReport_wheelMode(pendant.getCurAxisWheelMode());
 
   if(btEncLeft.pressed()){
     #ifdef printDbg
@@ -613,72 +695,74 @@ void State_touchOff_axis::on_state(){
     #endif
     
     //Request touchoff for current axis
-    switch (idxCurAxis) {
+    switch (pendant.getIdxCurAxis()) {
     case 0:
-      appendLog("Zero all axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO);
+      appendLog("Goto zero all axis\n");
+      report_btns.press(&btEncLeft, BUTTON_GOTO_ZERO);
       break;
 
     case 1:
-      appendLog("Zero X axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO_X);
+      appendLog("Goto zero X axis\n");
+      report_btns.press(&btEncLeft, BUTTON_GOTO_ZERO);
       break;
 
     case 2:
-      appendLog("Zero Y axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO_Y);
+      appendLog("Goto zero Y axis\n");
+      report_btns.press(&btEncLeft, BUTTON_GOTO_ZERO);
       break;
 
     case 3:
-      appendLog("Zero Z axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO_Z);
+      appendLog("Goto zero Z axis\n");
+      report_btns.press(&btEncLeft, BUTTON_GOTO_ZERO);
       break;
     
     default:
-      appendLog("Zero A axis\n");
-      report_btns.press(&btEncLeft, BUTTON_ZERO_A);
+      appendLog("Goto zero A axis\n");
+      report_btns.press(&btEncLeft, BUTTON_GOTO_ZERO);
       break;
-    }
-    
+    }    
   }
 
-  if (btPad2.pressed()){
-    //res = bt_Cancel;
-    fsm_cde.set(CDE_MAIN); 
-  }
-
-  if (btVert.pressed()){
-    //res = bt_Ok;
-    //TODO:
+  if (btPad1.pressed() || btPad2.pressed() || btBleu.pressed() || btJaune.pressed()){
     fsm_cde.set(CDE_MAIN); 
   }
 }
 
 
-void State_touchOff_axis::update_screen(){
+void State_gotoZero_axis::update_screen(){
   #ifdef DBG_FSM
-  //appendLog("- touchOff_axis::update_screen\n");
-  #endif 
+  //appendLog("- State_gotoZero_axis::update_screen\n");
+  #endif
+
+  uint8_t i = 0;
+  while (i < 7) {
+    switch (i){
+      case 0:
+      case 1:
+      case 2:
+      case 3:
+        if (pendant.getIdxCurAxis() == i){
+          sendToScreen ("r" + String(i) + ".val=1");
+        } else {
+          sendToScreen ("r" + String(i) + ".val=0");
+        }
+        break;
+
+      case 4:
+      case 5:
+        break;
+
+      case 6:
+        if (pendant.getIdxCurAxis() == i){
+          sendToScreen ("r" + String(i-2) + ".val=1");
+        } else {
+          sendToScreen ("r" + String(i-2) + ".val=0");
+        }
+        break;
+    }
+    
+    i++;
+  }
 };
 
 
-//*********************************** Cde_fsm **************************//
-cde_fsm Cde_fsm::get(){
-  if (getIdx == setIdx){
-    return NO_CDE;
-  }else{
-    getIdx = (getIdx + 1) % NO_CDE;
-    //appendLog("get cde[%u]=%u\n", getIdx, cdes[getIdx]);
-    return cdes[getIdx];
-  }
-}
-
-
-void Cde_fsm::set(cde_fsm cde){
-  setIdx = (setIdx + 1) % NO_CDE;
-  cdes[setIdx] = cde;
-  //appendLog("set cde[%u]=%u\n", setIdx, cdes[setIdx]);
-}
-
-
-/*********************************** Misc *****************************/

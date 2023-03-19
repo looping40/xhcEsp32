@@ -46,6 +46,8 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
 
 void setup() {
+  Serial.begin(230400);
+  
   HidVendor.onEvent(vendorEventCallback);
   HidVendor.begin();
 
@@ -69,12 +71,6 @@ void setup() {
 char receivedChar;
 
 void loop() {
-  /*long newWheel = encWheel.read();
-  deltaWheel = newWheel - oldWheelPos;
-  oldWheelPos = newWheel;*/
-  //if (deltaWheel)
-  //  appendLog("deltaWheel:%d %d\n", deltaWheel, newWheel);
-  
   long newEncLeft = encLeft.read();
   if (abs(newEncLeft - oldEncLeft) >= 4){
 	deltaEncLeft = (newEncLeft - oldEncLeft) >> 2; //div 4

@@ -28,10 +28,7 @@ extern const int8_t STEP_MULT_IMAGES[11];
 #define BUTTON_HOME_Y      0x16
 #define BUTTON_HOME_Z      0x17
 #define BUTTON_HOME_A      0x18
-#define BUTTON_ZERO_X      0x19
-#define BUTTON_ZERO_Y      0x1A
-#define BUTTON_ZERO_Z      0x1B
-#define BUTTON_ZERO_A      0x1C
+
 
 typedef struct {
   int16_t p_int;

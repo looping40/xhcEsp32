@@ -50,4 +50,7 @@ Encoder encLeft(5,6);
 Encoder encRight(10,9);
 
 
+void sendToScreen(String msg){
+  Serial1.print(msg + char(0xFF) + char(0xFF) + char(0xFF));
+}
 

@@ -3,7 +3,7 @@
 
 
 //*********************************** KeyCode_Button **************************//
-KeyCode_Button::KeyCode_Button(int pin) : Button(pin){
+KeyCode_Button::KeyCode_Button(int pin) : Button(pin, 300){
 }
 
 void KeyCode_Button::setKeyCode(uint8_t newKeyCode){
