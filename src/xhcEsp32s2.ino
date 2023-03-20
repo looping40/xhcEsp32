@@ -4,12 +4,17 @@
 #include "globals.h"
 #include "pendant.h"
 #include "log.h"
-#include <esp_task_wdt.h>
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "driver/adc.h"
 
 USBHIDXHC04ESP32 HidVendor(sizeof(whb0x_in_data));
+
+hw_timer_t *timer = NULL;
+
+void ARDUINO_ISR_ATTR setCommKO() {
+  setCommState(false);
+}
 
 static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data){
   //Serial.printf("INO vendorEventCallback %u\n", event_base);
@@ -28,8 +33,8 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
         pendant.recev((arduino_usb_hid_vendor_event_data_t*)event_data);
-        esp_task_wdt_reset();
-        state_main.setCommState(true);
+        timerWrite(timer, 0); //reset timer (feed watchdog)
+        setCommState(true);
         break;
 
       case ARDUINO_USB_HID_VENDOR_OUTPUT_EVENT:
@@ -44,13 +49,6 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
         break;
     }
   }
-}
-
-#define WDT_TIMEOUT 1
-
-void esp_task_wdt_isr_user_handler(){   
-    state_main.setCommState(false);
-    appendLog("******** user-defined  task_wdt_isr *********\n"); 
 }
 
 
@@ -72,9 +70,11 @@ void setup() {
   USB.serialNumber("12345");
   USB.begin();
 
-  esp_task_wdt_init(WDT_TIMEOUT, false);
-  esp_task_wdt_add(NULL);
-
+  timer = timerBegin(1, 80, true);                  //timer 1, div 80
+  timerAttachInterrupt(timer, &setCommKO, true);    //attach callback
+  timerAlarmWrite(timer, 500000, true);             //set time in us
+  timerAlarmEnable(timer);                          //enable interrupt
+  
   //adc_power_off();        //adc_power_release();
   WiFi.disconnect(true);  // Disconnect from the network
   WiFi.mode(WIFI_OFF);    // Switch WiFi off

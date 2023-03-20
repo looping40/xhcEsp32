@@ -221,7 +221,8 @@ void State_init::on_enter(){
 void State_main::on_enter(){
   #ifdef DBG_FSM
   appendLog("State_main::on_enter\n");
-  #endif 
+  #endif
+
   sendToScreen ("page 0");
 
   //X pos workspace position
@@ -250,13 +251,6 @@ void State_main::on_enter(){
 
   sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
 
-  if (_commState){
-    sendToScreen ("comm.bco=1024");
-  }else{
-    sendToScreen ("comm.bco=63488");
-  }
-
-  //fsmToolbar.update_toolbar();
   if (curToolbar == 0){
     appendLog("Toolbar is 0\n");
     fsm_cde.set(CDE_TB_0);
@@ -264,6 +258,14 @@ void State_main::on_enter(){
     appendLog("Toolbar is 1\n");
     fsm_cde.set(CDE_TB_1);
   }
+
+  //update comm state
+  if (_commState){
+    sendToScreen ("comm.bco=1024");
+  }else{
+    sendToScreen ("comm.bco=63488");
+  }
+  sendToScreen ("vis comm,1");
 
   appendLog("On Main\n");
 }
@@ -309,39 +311,6 @@ void State_main::on_state(){
       curToolbar = 0;
     }
   }
-
-  /*if (btBleu.pressed()){
-    appendLog("requesting OVERRIDE_FEED\n");
-    fsm_cde.set(CDE_OVERRIDE_FEED);
-  } else if (btJaune.pressed()){
-    appendLog("requesting OVERRIDE_SPINDLE\n");
-    fsm_cde.set(CDE_OVERRIDE_SPINDLE);
-  }
-  
-  if (btPad1.pressed()){
-    appendLog("requesting HOME_AXIS\n");
-    fsm_cde.set(CDE_HOME_AXIS);
-  } 
-  
-  if (btPad2.pressed()){
-    //Request SetZero for current axis
-    appendLog("requesting SET ZERO AXIS\n");
-    fsm_cde.set(CDE_SET_ZERO_AXIS);
-
-    //Request GotoZero for current axis
-    //appendLog("requesting GOTO ZERO AXIS\n");
-    //fsm_cde.set(CDE_GOTO_ZERO_AXIS);
-  }
-  
-  if (btPad3.pressed()){
-    appendLog("Pressing button BUTTON_START_PAUSE\n");
-    report_btns.press(&btPad3, BUTTON_START_PAUSE);
-  }
-  
-  if (btPad4.pressed()){
-    appendLog("Pressing button BUTTON_STOP\n");
-    report_btns.press(&btPad4, BUTTON_STOP);
-  }*/
 }
 
 
@@ -436,6 +405,7 @@ void State_override_feed::on_enter(){
   #ifdef DBG_FSM
   appendLog("page OVERRIDE_FEED\n");
   #endif
+  
   sendToScreen ("page 1");
   sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
   //appendLog("j0.val=%s\n", String((int)(0.8333*pendant.getFeedOvr())).c_str());
@@ -447,6 +417,14 @@ void State_override_feed::on_enter(){
   //appendLog("saving WheelMode=0x%.2X  IdxStepMul=%u\n", savedCurAxisWheelMode, savedCurIdxStepMult);
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_FEED);
   pendant.setReport_wheelMode(wheel_mode_t::ADJ_FEED);
+
+  //update comm state
+  if (_commState){
+    sendToScreen ("comm.bco=1024");
+  }else{
+    sendToScreen ("comm.bco=63488");
+  }
+  sendToScreen ("vis comm,1");  
 }
 
 
@@ -473,6 +451,14 @@ void State_override_feed::on_exit(){
 
 
 void State_override_feed::update_screen(){
+  if (_commStateChanged ){
+    if (getCommState()){
+      sendToScreen ("comm.bco=1024");
+    }else{
+      sendToScreen ("comm.bco=63488");
+    }
+  }
+
   if (pendant.getFeedOvrChanged()){
     sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
     appendLog("j0.val=%s\n", String((int)(0.8333*pendant.getFeedOvr())).c_str());
@@ -503,7 +489,15 @@ void State_override_spindle::on_enter(){
   savedCurIdxStepMult = pendant.getStepMultIdx();
 
   pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_SPINDLE);
-  pendant.setReport_wheelMode(wheel_mode_t::ADJ_SPINDLE);//in_report.wheel_mode = wheel_mode_t::ADJ_SPINDLE;
+  pendant.setReport_wheelMode(wheel_mode_t::ADJ_SPINDLE);
+  
+  //update comm state
+  if (_commState){
+    sendToScreen ("comm.bco=1024");
+  }else{
+    sendToScreen ("comm.bco=63488");
+  }
+  sendToScreen ("vis comm,1");
 }
 
 
@@ -524,6 +518,14 @@ void State_override_spindle::on_exit(){
 
 
 void State_override_spindle::update_screen(){
+  if (_commStateChanged ){
+    if (getCommState()){
+      sendToScreen ("comm.bco=1024");
+    }else{
+      sendToScreen ("comm.bco=63488");
+    }
+  }
+
   if (pendant.getSpeedOvrChanged()){
     sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getSpeedOvr())));
     sendToScreen ("n0.val=" + String(pendant.getSpeedOvr()));  
@@ -537,11 +539,18 @@ void State_override_spindle::update_screen(){
 
 //*********************************** Home_axis **************************//
 void State_home_axis::on_enter(){
-  //isBtReady[en_Pad1] = true; 
   #ifdef DBG_FSM
   appendLog("page HOME AXIS\n");
   #endif
-  sendToScreen ("page 4");  
+  sendToScreen ("page 4");
+  
+  //update comm state
+  if (_commState){
+    sendToScreen ("comm.bco=1024");
+  }else{
+    sendToScreen ("comm.bco=63488");
+  }
+  sendToScreen ("vis comm,1");
 }
 
 
@@ -594,6 +603,14 @@ void State_home_axis::update_screen(){
   //appendLog("- home_axis::update_screen\n");
   #endif
 
+  if (_commStateChanged ){
+    if (getCommState()){
+      sendToScreen ("comm.bco=1024");
+    }else{
+      sendToScreen ("comm.bco=63488");
+    }
+  }
+
   uint8_t i = 0;
   while (i < 7) {
     switch (i){
@@ -633,6 +650,14 @@ void State_setZero_axis::on_enter(){
   appendLog("page ZERO AXIS\n");
   #endif
   sendToScreen ("page 3");
+  
+  //update comm state
+  if (_commState){
+    sendToScreen ("comm.bco=1024");
+  }else{
+    sendToScreen ("comm.bco=63488");
+  }
+  sendToScreen ("vis comm,1");
 }
 
 
@@ -686,6 +711,14 @@ void State_setZero_axis::update_screen(){
   //appendLog("- touchOff_axis::update_screen\n");
   #endif
 
+  if (_commStateChanged ){
+    if (getCommState()){
+      sendToScreen ("comm.bco=1024");
+    }else{
+      sendToScreen ("comm.bco=63488");
+    }
+  }
+
   uint8_t i = 0;
   while (i < 7) {
     switch (i){
@@ -725,6 +758,14 @@ void State_gotoZero_axis::on_enter(){
   appendLog("page TOUCH OFF AXIS\n");
   #endif
   sendToScreen ("page 5");
+
+  //update comm state
+  if (_commState){
+    sendToScreen ("comm.bco=1024");
+  }else{
+    sendToScreen ("comm.bco=63488");
+  }
+  sendToScreen ("vis comm,1");
 }
 
 
@@ -777,6 +818,14 @@ void State_gotoZero_axis::update_screen(){
   #ifdef DBG_FSM
   //appendLog("- State_gotoZero_axis::update_screen\n");
   #endif
+
+  if (_commStateChanged ){
+    if (getCommState()){
+      sendToScreen ("comm.bco=1024");
+    }else{
+      sendToScreen ("comm.bco=63488");
+    }
+  }
 
   uint8_t i = 0;
   while (i < 7) {
