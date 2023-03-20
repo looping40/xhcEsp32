@@ -41,6 +41,7 @@ private:
 public:
     void on_enter();
     void on_state();
+    void on_exit();
     void update_screen();
 };
 

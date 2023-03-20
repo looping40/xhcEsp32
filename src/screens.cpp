@@ -12,6 +12,7 @@
 #define DBG_FSM
 
 State_toolbar_init state_toolbar_init;
+State_toolbar_idle state_toolbar_idle;
 State_toolbar_0 state_toolbar_0;
 State_toolbar_1 state_toolbar_1;
 Fsm_toolbar fsmToolbar(&state_toolbar_init);
@@ -31,14 +32,14 @@ void fsm_task(){
   if (cde != NO_CDE){
     #ifdef DBG_FSM
     appendLog("FSM sending cde=%u\n", cde);
-    #endif
-    fsmScreen.trigger(cde);
+    #endif    
     fsmToolbar.trigger(cde);
+    fsmScreen.trigger(cde);
   }
   
   fsmButton.run_machine();
-  fsmScreen.run_machine();
   fsmToolbar.run_machine();
+  fsmScreen.run_machine();
   report_btns.release_keys();
 }
 
@@ -194,6 +195,7 @@ void State_init::on_enter(){
   //fsmScreen.run_machine(); 
 
   fsm_cde.set( CDE_MAIN );
+  fsm_cde.set( CDE_TB_0 );
   
   #ifdef DBG_FSM
   appendLog ("fsmScreen init done.\n");
@@ -234,7 +236,14 @@ void State_main::on_enter(){
 
   sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
 
-  fsmToolbar.update_toolbar();
+  //fsmToolbar.update_toolbar();
+  if (curToolbar == 0){
+    appendLog("Toolbar is 0\n");
+    fsm_cde.set(CDE_TB_0);
+  }else{
+    appendLog("Toolbar is 1\n");
+    fsm_cde.set(CDE_TB_1);
+  }
 
   appendLog("On Main\n");
 }
@@ -315,6 +324,11 @@ void State_main::on_state(){
 }
 
 
+void State_main::on_exit(){
+  fsm_cde.set(CDE_TB_IDLE);
+}
+
+
 void State_main::update_screen(){
   if (pendant.getCurAxisChanged() && (pendant.getIdxCurAxis(true) < 7)){
     sendToScreen ("p0.pic=" + String(AXIS_CODE[ pendant.getIdxCurAxis()].idx_image + 9));
@@ -386,6 +400,7 @@ void State_main::update_screen(){
     sendToScreen("feed.val=" + String(pendant.getFeed()));
   }
 }
+
 
 //*********************************** Override feed **************************//
 void State_override_feed::on_enter(){
@@ -586,7 +601,7 @@ void State_home_axis::update_screen(){
 void State_setZero_axis::on_enter(){
   //isBtReady[en_Pad2] = true;
   #ifdef DBG_FSM
-  appendLog("page TOUCH OFF AXIS\n");
+  appendLog("page ZERO AXIS\n");
   #endif
   sendToScreen ("page 3");
 }
