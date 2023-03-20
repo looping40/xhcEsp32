@@ -22,15 +22,6 @@ Fsm_toolbar::Fsm_toolbar(State* initial_state) : Fsm(initial_state){
 }
 
 
-/*void Fsm_toolbar::update_toolbar(){
-  State* curr_state = getCurrentState();
-  if (curr_state != nullptr)
-    ((State_toolbar*)curr_state)->update_toolbar();
-  else
-    appendLog("update_toolbar failed: no state\n");
-}*/
-
-
 //***************************** State_toolbar_init **************************//
 void State_toolbar_init::on_enter(){
   #ifdef DBG_FSM

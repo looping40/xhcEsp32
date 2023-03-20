@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "pendant.h"
 #include "log.h"
+#include <esp_task_wdt.h>
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "driver/adc.h"
@@ -27,6 +28,8 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
 
       case ARDUINO_USB_HID_VENDOR_SET_FEATURE_EVENT:
         pendant.recev((arduino_usb_hid_vendor_event_data_t*)event_data);
+        esp_task_wdt_reset();
+        state_main.setCommState(true);
         break;
 
       case ARDUINO_USB_HID_VENDOR_OUTPUT_EVENT:
@@ -43,6 +46,12 @@ static void vendorEventCallback(void* arg, esp_event_base_t event_base, int32_t 
   }
 }
 
+#define WDT_TIMEOUT 1
+
+void esp_task_wdt_isr_user_handler(){   
+    state_main.setCommState(false);
+    appendLog("******** user-defined  task_wdt_isr *********\n"); 
+}
 
 
 void setup() {
@@ -62,6 +71,9 @@ void setup() {
   USB.productName("Xhc04");
   USB.serialNumber("12345");
   USB.begin();
+
+  esp_task_wdt_init(WDT_TIMEOUT, false);
+  esp_task_wdt_add(NULL);
 
   //adc_power_off();        //adc_power_release();
   WiFi.disconnect(true);  // Disconnect from the network

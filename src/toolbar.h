@@ -8,14 +8,7 @@
 class Fsm_toolbar: public Fsm{
 public:
   Fsm_toolbar (State* initial_state);
-  //virtual void update_toolbar();
 };
-
-
-/*class State_toolbar: public State{
-public:
-  virtual void update_toolbar(){};
-};*/
 
 
 class State_toolbar_init: public State{

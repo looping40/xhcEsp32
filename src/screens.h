@@ -5,8 +5,9 @@
 #include "globals.h"
 
 
-void fsm_init();
 void fsm_task();
+
+void setCommState(bool newCommState);
 
 class Fsm_xhc04: public Fsm{
 private:
@@ -39,10 +40,11 @@ class State_main: public State_xhc04{
 private:
   uint8_t curToolbar = 0;
 public:
-    void on_enter();
-    void on_state();
-    void on_exit();
-    void update_screen();
+  void on_enter();
+  void on_state();
+  void on_exit();
+  void update_screen();
+  void setCommState(bool isCommOk);
 };
 
 
@@ -93,4 +95,4 @@ public:
     void update_screen();
 };
 
-
+extern State_main state_main;

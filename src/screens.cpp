@@ -26,6 +26,20 @@ State_setZero_axis state_touchOff_axis;
 State_gotoZero_axis state_gotoZero_axis;
 Fsm_xhc04 fsmScreen(&state_init);
 
+bool _commState = false;
+bool _commStateChanged = false;
+void setCommState(bool newCommState){
+  if (_commState != newCommState){
+  _commStateChanged = true;
+  _commState = newCommState;
+  appendLog("commState is now %u\n", _commState);
+  }
+}
+bool getCommState(){
+  _commStateChanged = false;
+  return _commState;
+}
+
 
 void fsm_task(){
   cde_fsm cde = fsm_cde.get();
@@ -236,6 +250,12 @@ void State_main::on_enter(){
 
   sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
 
+  if (_commState){
+    sendToScreen ("comm.bco=1024");
+  }else{
+    sendToScreen ("comm.bco=63488");
+  }
+
   //fsmToolbar.update_toolbar();
   if (curToolbar == 0){
     appendLog("Toolbar is 0\n");
@@ -247,6 +267,7 @@ void State_main::on_enter(){
 
   appendLog("On Main\n");
 }
+
 
 void State_main::on_state(){
   //Manage axis selection
@@ -330,6 +351,14 @@ void State_main::on_exit(){
 
 
 void State_main::update_screen(){
+  if (_commStateChanged ){
+    if (getCommState()){
+      sendToScreen ("comm.bco=1024");
+    }else{
+      sendToScreen ("comm.bco=63488");
+    }
+  }
+
   if (pendant.getCurAxisChanged() && (pendant.getIdxCurAxis(true) < 7)){
     sendToScreen ("p0.pic=" + String(AXIS_CODE[ pendant.getIdxCurAxis()].idx_image + 9));
     //appendLog("_curIdxAxis is now %u\n", pendant.getIdxCurAxis());
