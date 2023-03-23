@@ -3,8 +3,6 @@
 #include "log.h"
 
 
-const int8_t STEP_MULT_IMAGES[11] = {-1, 0, -1, 1, -1, -1, -1, -1, 2, -1, 3};
-
 #define WHBxx_MAGIC 0xFDFE 
 
 Pendant pendant;

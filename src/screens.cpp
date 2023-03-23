@@ -89,7 +89,7 @@ uint8_t State_xhc04::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
   if (delta > 0)
     while (( curIdx < (sizeof(STEP_MULT)/sizeof(STEP_MULT[0]))-1) && delta){
       curIdx++;
-      if (STEP_MULT[curIdx].idx_image)
+      if (STEP_MULT[curIdx].idx)
         delta--;
       if (!delta)
         break;
@@ -98,7 +98,7 @@ uint8_t State_xhc04::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
   if (delta < 0)
     while ( (curIdx>1) && delta){
       curIdx--;
-      if (STEP_MULT[curIdx].idx_image)
+      if (STEP_MULT[curIdx].idx)
         delta++;
       if (!delta)
         break;
@@ -249,7 +249,7 @@ void State_main::on_enter(){
   sendToScreen ("m2i.val=" + String(pendant.getAxisPos(5).p_int));
   sendToScreen ("m2f.val=" + String(pendant.getAxisPos(5).p_frac));
 
-  sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
+  sendToScreen ("p1.pic=" + String(STEP_MULT[pendant.getStepMultIdx()].idx_image));
 
   if (curToolbar == 0){
     appendLog("Toolbar is 0\n");
@@ -284,13 +284,13 @@ void State_main::on_state(){
 
   //Manage step multiplier
   if(getIdxTargetStepMult() >  pendant.getStepMultIdx()){
-    //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getStepMultIdx());
+    //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", getIdxTargetStepMult(), pendant.getStepMultIdx());
     if(report_btns.press(&fsmButton, BUTTON_STEP_UP)){
       appendLog("Pressed BUTTON_STEP_UP\n");
     }
   }
   if (getIdxTargetStepMult() < pendant.getStepMultIdx() ){
-    //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", idxTargetStepMult, pendant.getStepMultIdx());
+    //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", getIdxTargetStepMult(), pendant.getStepMultIdx());
     if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN)){
       appendLog("Pressed BUTTON_STEP_DOWN\n");
     }
@@ -329,12 +329,12 @@ void State_main::update_screen(){
   }
 
   if (pendant.getCurAxisChanged() && (pendant.getIdxCurAxis(true) < 7)){
-    sendToScreen ("p0.pic=" + String(AXIS_CODE[ pendant.getIdxCurAxis()].idx_image + 9));
+    sendToScreen ("p0.pic=" + String(AXIS_CODE[ pendant.getIdxCurAxis()].idx_image ));
     //appendLog("_curIdxAxis is now %u\n", pendant.getIdxCurAxis());
   }
 
   if (pendant.getIdxStepMultChanged() && (pendant.getStepMultIdx() > -1) && (pendant.getStepMultIdx() < 11)){  //when 0 -> step not supported
-    sendToScreen ("p1.pic=" + String(STEP_MULT_IMAGES[pendant.getStepMultIdx()] + 14));
+    sendToScreen ("p1.pic=" + String(STEP_MULT[pendant.getStepMultIdx()].idx_image ));
   }
 
   //X (or A) pos workspace position
@@ -461,10 +461,8 @@ void State_override_feed::update_screen(){
 
   if (pendant.getFeedOvrChanged()){
     sendToScreen ("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())));
-    appendLog("j0.val=%s\n", String((int)(0.8333*pendant.getFeedOvr())).c_str());
+    //appendLog("j0.val=%s\n", String((int)(0.8333*pendant.getFeedOvr())).c_str());
     sendToScreen ("n0.val=" + String(pendant.getFeedOvr()));
-    //appendLog(("j0.val=" + String((int)(0.8333*pendant.getFeedOvr())) + "\n").c_str());
-    //appendLog (("n0.val=" + String(pendant.getFeedOvr())+ "\n").c_str());
   }
 
   if(pendant.getFeedChanged()){    

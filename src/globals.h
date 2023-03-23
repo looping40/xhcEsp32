@@ -57,7 +57,8 @@ enum en_button{
 
 typedef struct {
   uint16_t multiplier;
-  uint8_t idx_image;
+  int8_t idx;
+  int8_t idx_image;
 }stepIdx_t;
 extern const stepIdx_t STEP_MULT[11];
 
@@ -73,7 +74,7 @@ enum wheel_mode_t {
 
 typedef struct {
   wheel_mode_t wheel_mode;
-  uint8_t idx_image;
+  int8_t idx_image;
 }axisCode_t;
 extern const axisCode_t AXIS_CODE[7];
 
