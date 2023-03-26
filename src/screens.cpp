@@ -36,8 +36,8 @@ bool getCommState(){
 
 
 void fsm_task(){
-  cde_fsm cde = fsm_cde.get();
-  if (cde != NO_CDE){
+  cdeFsm_en cde = fsm_cde.get();
+  if (cde != CDE_NONE){
     #ifdef DBG_FSM
     appendLog("FSM sending cde=%u\n", cde);
     #endif    
@@ -109,7 +109,7 @@ uint8_t State_xhc04::getNextIdxAxis(uint8_t curIdx, int8_t delta){
   if (delta > 0){
     while (( curIdx < (sizeof(AXIS_CODE)/sizeof(AXIS_CODE[0]))-1) && (delta>0)){
       curIdx++;
-      if ((AXIS_CODE[ curIdx].wheel_mode != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_FEED))
+      if ((AXIS_CODE[ curIdx].wheel_mode != wheel_mode_en::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_en::ADJ_FEED))
         delta--;
     }
     //appendLog("+curIdx=%u\n", curIdx);
@@ -118,7 +118,7 @@ uint8_t State_xhc04::getNextIdxAxis(uint8_t curIdx, int8_t delta){
   if (delta < 0){
     while ( (curIdx>=1) && (delta < 0)){
       curIdx--;
-      if ((AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_t::ADJ_FEED))
+      if ((AXIS_CODE[curIdx].wheel_mode != wheel_mode_en::ADJ_SPINDLE) && (AXIS_CODE[curIdx].wheel_mode != wheel_mode_en::ADJ_FEED))
         delta++;
     }
     //appendLog("-curIdx=%u\n", curIdx);
@@ -334,12 +334,12 @@ void State_main::update_screen(){
   //X (or A) pos workspace position
   if (pendant.getAxisPosChanged(0)){
     switch (pendant.getCurAxisWheelMode()){
-      case wheel_mode_t::X_DIR:
+      case wheel_mode_en::X_DIR:
         sendToScreen ("w0i.val=" + String(pendant.getAxisPos(0).p_int));
         sendToScreen ("w0f.val=" + String(pendant.getAxisPos(0).p_frac));
         break;
 
-      case wheel_mode_t::A_DIR:
+      case wheel_mode_en::A_DIR:
         sendToScreen ("w3i.val=" + String(pendant.getAxisPos(0).p_int));
         sendToScreen ("w3f.val=" + String(pendant.getAxisPos(0).p_frac));
         break;
@@ -348,12 +348,12 @@ void State_main::update_screen(){
   //X (or A) pos machine position
   if (pendant.getAxisPosChanged(3)){
     switch (pendant.getCurAxisWheelMode()){
-      case wheel_mode_t::X_DIR:
+      case wheel_mode_en::X_DIR:
         sendToScreen ("m0i.val=" + String(pendant.getAxisPos(3).p_int));
         sendToScreen ("m0f.val=" + String(pendant.getAxisPos(3).p_frac));
         break;
 
-      case wheel_mode_t::A_DIR:
+      case wheel_mode_en::A_DIR:
         sendToScreen ("m3i.val=" + String(pendant.getAxisPos(3).p_int));
         sendToScreen ("m3f.val=" + String(pendant.getAxisPos(3).p_frac));
         break;
@@ -409,8 +409,8 @@ void State_override_feed::on_enter(){
   savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
   savedCurIdxStepMult = pendant.getStepMultIdx();
   //appendLog("saving WheelMode=0x%.2X  IdxStepMul=%u\n", savedCurAxisWheelMode, savedCurIdxStepMult);
-  pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_FEED);
-  pendant.setReport_wheelMode(wheel_mode_t::ADJ_FEED);
+  pendant.setAxisFromWheelMode(wheel_mode_en::ADJ_FEED);
+  pendant.setReport_wheelMode(wheel_mode_en::ADJ_FEED);
 
   //update comm state
   if (_commState){
@@ -480,8 +480,8 @@ void State_override_spindle::on_enter(){
   savedCurAxisWheelMode = pendant.getCurAxisWheelMode();
   savedCurIdxStepMult = pendant.getStepMultIdx();
 
-  pendant.setAxisFromWheelMode(wheel_mode_t::ADJ_SPINDLE);
-  pendant.setReport_wheelMode(wheel_mode_t::ADJ_SPINDLE);
+  pendant.setAxisFromWheelMode(wheel_mode_en::ADJ_SPINDLE);
+  pendant.setReport_wheelMode(wheel_mode_en::ADJ_SPINDLE);
   
   //update comm state
   if (_commState){

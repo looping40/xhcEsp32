@@ -55,7 +55,7 @@ public:
     void on_exit();
     void update_screen();
 private:
-  wheel_mode_t savedCurAxisWheelMode;
+  wheel_mode_en savedCurAxisWheelMode;
   uint8_t savedCurIdxStepMult;
 };
 
@@ -67,7 +67,7 @@ public:
     void on_exit();
     void update_screen();
 private:
-  wheel_mode_t savedCurAxisWheelMode;
+  wheel_mode_en savedCurAxisWheelMode;
   uint8_t savedCurIdxStepMult;
 };
 

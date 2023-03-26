@@ -16,13 +16,13 @@ const stepIdx_t STEP_MULT[11] = {
 };
 
 const axisCode_t AXIS_CODE[7] = {
-  {.wheel_mode=wheel_mode_t::STATE_OFF, .idx_image=9}, 
-  {.wheel_mode=wheel_mode_t::X_DIR,     .idx_image=10},
-  {.wheel_mode= wheel_mode_t::Y_DIR,    .idx_image=11},
-  {.wheel_mode= wheel_mode_t::Z_DIR,    .idx_image=12},
-  {.wheel_mode= wheel_mode_t::ADJ_SPINDLE, .idx_image=-1},
-  {.wheel_mode= wheel_mode_t::ADJ_FEED, .idx_image=-1},
-  {.wheel_mode= wheel_mode_t::A_DIR,    .idx_image=13}
+  {.wheel_mode=wheel_mode_en::STATE_OFF, .idx_image=9}, 
+  {.wheel_mode=wheel_mode_en::X_DIR,     .idx_image=10},
+  {.wheel_mode= wheel_mode_en::Y_DIR,    .idx_image=11},
+  {.wheel_mode= wheel_mode_en::Z_DIR,    .idx_image=12},
+  {.wheel_mode= wheel_mode_en::ADJ_SPINDLE, .idx_image=-1},
+  {.wheel_mode= wheel_mode_en::ADJ_FEED, .idx_image=-1},
+  {.wheel_mode= wheel_mode_en::A_DIR,    .idx_image=13}
 };
 
 long deltaEncLeft = 0;

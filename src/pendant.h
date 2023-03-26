@@ -3,30 +3,6 @@
 #include <Arduino.h>
 #include "globals.h"
 
-#define BUTTON_START_PAUSE 0x01
-#define BUTTON_GOTO_ZERO   0x02
-#define BUTTON_REWIND      0x03
-#define BUTTON_PROBE_Z     0x04
-#define BUTTON_MACRO_3     0x05
-#define BUTTON_HALF        0x06
-#define BUTTON_ZERO        0x07
-#define BUTTON_SAFE_Z      0x08
-#define BUTTON_HOME        0x09
-#define BUTTON_MACRO_1     0x0A
-#define BUTTON_MACRO_2     0x0B
-#define BUTTON_SPINDLE     0x0C
-#define BUTTON_STEP_UP     0x0D
-#define BUTTON_STEP_DOWN   0x0E
-#define BUTTON_MODE        0x0F
-#define BUTTON_MACRO_6     0x10
-#define BUTTON_MACRO_7     0x12
-#define BUTTON_STOP        0x13
-#define BUTTON_RESET       0x14
-#define BUTTON_HOME_X      0x15
-#define BUTTON_HOME_Y      0x16
-#define BUTTON_HOME_Z      0x17
-#define BUTTON_HOME_A      0x18
-
 
 typedef struct {
   int16_t p_int;
@@ -66,9 +42,9 @@ class Pendant {
     Pendant();
 
     void setAxisFromEncoder( long newVal);
-    void setAxisFromWheelMode(wheel_mode_t newWheelMode);
-    wheel_mode_t getCurAxisWheelMode();
-    uint8_t getAxisIdxFromWheelMode(wheel_mode_t aWheelMode);
+    void setAxisFromWheelMode(wheel_mode_en newWheelMode);
+    wheel_mode_en getCurAxisWheelMode();
+    uint8_t getAxisIdxFromWheelMode(wheel_mode_en aWheelMode);
     uint8_t getIdxCurAxis(bool resetChanged=false);
     bool getCurAxisChanged() {return curAxisChanged;};
 
@@ -103,7 +79,7 @@ class Pendant {
     void setSpeedOvr(uint16_t newSpeedOvr);
 
     //report_in
-    void setReport_wheelMode(wheel_mode_t newWheelMode);
+    void setReport_wheelMode(wheel_mode_en newWheelMode);
     void setReport_wheelSpeed(int8_t newCount);
 
     //wheel

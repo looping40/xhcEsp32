@@ -150,7 +150,7 @@ uint8_t Pendant::getIdxCurAxis(bool resetChanged) {
 }
 
 
-void Pendant::setAxisFromWheelMode(wheel_mode_t newWheelMode){
+void Pendant::setAxisFromWheelMode(wheel_mode_en newWheelMode){
     uint8_t newIdxAxis = getAxisIdxFromWheelMode(newWheelMode);
     //appendLog("setAxisFromWheelMode(0x%.2X)=%u\n", newWheelMode, newIdxAxis);
     if (newIdxAxis < 7){
@@ -161,36 +161,36 @@ void Pendant::setAxisFromWheelMode(wheel_mode_t newWheelMode){
 }
 
 
-wheel_mode_t Pendant::getCurAxisWheelMode(){
+wheel_mode_en Pendant::getCurAxisWheelMode(){
     if (_curIdxAxis < 7){
         return AXIS_CODE[_curIdxAxis].wheel_mode;
     } else {
-        return wheel_mode_t::STATE_OFF;
+        return wheel_mode_en::STATE_OFF;
     }
 }
 
 
-uint8_t Pendant::getAxisIdxFromWheelMode(wheel_mode_t aWheelMode){
+uint8_t Pendant::getAxisIdxFromWheelMode(wheel_mode_en aWheelMode){
     switch (aWheelMode){
-        case wheel_mode_t::STATE_OFF:
+        case wheel_mode_en::STATE_OFF:
             return 0;
             break;
 
-        case wheel_mode_t::X_DIR:
-        case wheel_mode_t::Y_DIR:
-        case wheel_mode_t::Z_DIR:
-            return aWheelMode - wheel_mode_t::X_DIR + 1;
+        case wheel_mode_en::X_DIR:
+        case wheel_mode_en::Y_DIR:
+        case wheel_mode_en::Z_DIR:
+            return aWheelMode - wheel_mode_en::X_DIR + 1;
             break;
 
-        case wheel_mode_t::ADJ_SPINDLE:
+        case wheel_mode_en::ADJ_SPINDLE:
             return 4;
             break;
 
-        case wheel_mode_t::ADJ_FEED:
+        case wheel_mode_en::ADJ_FEED:
             return 5;
             break;
 
-        case wheel_mode_t::A_DIR:
+        case wheel_mode_en::A_DIR:
             return 6;
             break;
 
@@ -340,7 +340,7 @@ uint8_t Pendant::getStepMultIdx(){
 }
 
 
-void Pendant::setReport_wheelMode(wheel_mode_t newWheelMode){
+void Pendant::setReport_wheelMode(wheel_mode_en newWheelMode){
     _in_report.wheel_mode = newWheelMode;
 }
 
