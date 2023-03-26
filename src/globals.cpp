@@ -1,28 +1,29 @@
 #include "globals.h"
 
-const float STEPS[7] = {0.0, 5.0, 1.0, 0.5, 0.1, 0.05, 0.01};
 
-const stepIdx_t STEP_MULT[11] = { {.multiplier=0,    .idx=0, .idx_image=-1},
-                                  {.multiplier=1,    .idx=1, .idx_image=14},
-                                  {.multiplier=5,    .idx=0, .idx_image=-1},
-                                  {.multiplier=10,   .idx=2, .idx_image=15},
-                                  {.multiplier=20,   .idx=0, .idx_image=-1},
-                                  {.multiplier=30,   .idx=0, .idx_image=-1},
-                                  {.multiplier=40,   .idx=0, .idx_image=-1},
-                                  {.multiplier=50,   .idx=0, .idx_image=-1},
-                                  {.multiplier=100,  .idx=3, .idx_image=16},
-                                  {.multiplier=500,  .idx=0, .idx_image=-1},
-                                  {.multiplier=1000, .idx=4, .idx_image=17}
-                                };
+const stepIdx_t STEP_MULT[11] = {
+  {.multiplier=0,    .idx=0, .idx_image=-1},
+  {.multiplier=1,    .idx=1, .idx_image=14},
+  {.multiplier=5,    .idx=0, .idx_image=-1},
+  {.multiplier=10,   .idx=2, .idx_image=15},
+  {.multiplier=20,   .idx=0, .idx_image=-1},
+  {.multiplier=30,   .idx=0, .idx_image=-1},
+  {.multiplier=40,   .idx=0, .idx_image=-1},
+  {.multiplier=50,   .idx=0, .idx_image=-1},
+  {.multiplier=100,  .idx=3, .idx_image=16},
+  {.multiplier=500,  .idx=0, .idx_image=-1},
+  {.multiplier=1000, .idx=4, .idx_image=17}
+};
 
-const axisCode_t AXIS_CODE[7] = {{.wheel_mode=wheel_mode_t::STATE_OFF, .idx_image=9}, 
-                                 {.wheel_mode=wheel_mode_t::X_DIR,     .idx_image=10},
-                                 {.wheel_mode= wheel_mode_t::Y_DIR,    .idx_image=11},
-                                 {.wheel_mode= wheel_mode_t::Z_DIR,    .idx_image=12},
-                                 {.wheel_mode= wheel_mode_t::ADJ_SPINDLE, .idx_image=-1},
-                                 {.wheel_mode= wheel_mode_t::ADJ_FEED, .idx_image=-1},
-                                 {.wheel_mode= wheel_mode_t::A_DIR,    .idx_image=13}
-                                };
+const axisCode_t AXIS_CODE[7] = {
+  {.wheel_mode=wheel_mode_t::STATE_OFF, .idx_image=9}, 
+  {.wheel_mode=wheel_mode_t::X_DIR,     .idx_image=10},
+  {.wheel_mode= wheel_mode_t::Y_DIR,    .idx_image=11},
+  {.wheel_mode= wheel_mode_t::Z_DIR,    .idx_image=12},
+  {.wheel_mode= wheel_mode_t::ADJ_SPINDLE, .idx_image=-1},
+  {.wheel_mode= wheel_mode_t::ADJ_FEED, .idx_image=-1},
+  {.wheel_mode= wheel_mode_t::A_DIR,    .idx_image=13}
+};
 
 long deltaEncLeft = 0;
 long deltaEncRight = 0;

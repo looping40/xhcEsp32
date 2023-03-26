@@ -11,12 +11,6 @@
 //#define printDbg
 #define DBG_FSM
 
-State_toolbar_init state_toolbar_init;
-State_toolbar_idle state_toolbar_idle;
-State_toolbar_0 state_toolbar_0;
-State_toolbar_1 state_toolbar_1;
-Fsm_toolbar fsmToolbar(&state_toolbar_init);
-
 State_init state_init;
 State_main state_main;
 State_override_feed state_override_feed;

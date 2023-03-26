@@ -6,8 +6,8 @@
 #include <Encoder.h>
 #include "USBHID_HXC04.h"
 #include "Report_buttons.h"
+#include "cde_fsm.h"
 
-extern const float STEPS[7];
 
 extern long deltaEncLeft;
 extern long deltaEncRight;

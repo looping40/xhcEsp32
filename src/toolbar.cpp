@@ -6,11 +6,26 @@
 #include "cde_fsm.h"
 #include "pendant.h"
 
-extern State_toolbar_init state_toolbar_init;
-extern State_toolbar_idle state_toolbar_idle;
-extern State_toolbar_0 state_toolbar_0;
-extern State_toolbar_1 state_toolbar_1;
-extern Fsm_toolbar fsmToolbar;
+const toolbarItem_t toolbar_0[4] = {
+  {.idx_image=4, .fsm_cde=cde_fsm::CDE_GOTO_ZERO_AXIS, .button=0},
+  {.idx_image=5, .fsm_cde=cde_fsm::CDE_SET_ZERO_AXIS, .button=0},
+  {.idx_image=6, .fsm_cde=cde_fsm::NO_CDE, .button=BUTTON_START_PAUSE},
+  {.idx_image=5, .fsm_cde=cde_fsm::NO_CDE, .button=BUTTON_STOP}
+};
+
+const toolbarItem_t toolbar_1[4] = {
+  {.idx_image=4, .fsm_cde=cde_fsm::CDE_GOTO_ZERO_AXIS, .button=0},
+  {.idx_image=5, .fsm_cde=cde_fsm::CDE_SET_ZERO_AXIS, .button=0},
+  {.idx_image=6, .fsm_cde=cde_fsm::NO_CDE, .button=BUTTON_START_PAUSE},
+  {.idx_image=5, .fsm_cde=cde_fsm::NO_CDE, .button=BUTTON_STOP}
+};
+
+
+State_toolbar_init state_toolbar_init;
+State_toolbar_idle state_toolbar_idle;
+State_toolbar_0 state_toolbar_0;
+State_toolbar_1 state_toolbar_1;
+Fsm_toolbar fsmToolbar(&state_toolbar_init);
 
 #define DBG_FSM
 
