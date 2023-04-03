@@ -49,7 +49,7 @@ void State_toolbar_init::on_enter(){
                      CDE_TB_1,
                      NULL);
                     
-    fsmToolbar.add_transition(&state_toolbar_0, &state_toolbar_idle,
+  fsmToolbar.add_transition(&state_toolbar_0, &state_toolbar_idle,
                      CDE_TB_IDLE,
                      NULL);
 
@@ -74,19 +74,20 @@ void State_toolbar_idle::on_enter(){
 
 
 //***************************** State_toolbar_btn  ****************************//
-void State_toolbar_btn::manage_buttons(toolbar4* aToolbar){
+void State_toolbar_btn::manage_buttons(toolbarItem_t* aToolbar){
   for(uint8_t i=0;i<4;i++){
-    if(aToolbar[i]->btn->pressed()){
-      if (aToolbar[i]->keyCode != buttonCode_en::BUTTON_NOT_USED){
-        report_btns.press(&btPad3, aToolbar[i]->keyCode);
-        appendLog("Pressing button (0x%.2X)\n", aToolbar[i]->keyCode);
+    if(aToolbar->btn->pressed()){
+      if (aToolbar->keyCode != buttonCode_en::BUTTON_NOT_USED){
+        report_btns.press(&btPad3, aToolbar->keyCode);
+        appendLog("Pressing button (0x%.2X)\n", aToolbar->keyCode);
       }
 
-      if (aToolbar[i]->fsm_cde != cdeFsm_en::CDE_NONE){
-        fsm_cde.set(aToolbar[i]->fsm_cde);
-        appendLog("Requesting Fsm command(%u)\n", aToolbar[i]->fsm_cde);
+      if (aToolbar->fsm_cde != cdeFsm_en::CDE_NONE){
+        fsm_cde.set(aToolbar->fsm_cde);
+        appendLog("Requesting Fsm command(%u)\n", aToolbar->fsm_cde);
       }
     }
+    aToolbar++;
   }
 }
 
@@ -97,20 +98,16 @@ void State_toolbar_0::on_enter(){
   appendLog("State_toolbar_0::on_enter\n");
   #endif
 
-  /*sendToScreen ("b0.pic=4"); sendToScreen ("b0.pic2=4");
-  sendToScreen ("b1.pic=5"); sendToScreen ("b1.pic2=5");
-  sendToScreen ("b2.pic=6"); sendToScreen ("b2.pic2=6");
-  sendToScreen ("b3.pic=8"); sendToScreen ("b3.pic2=8");*/
-
+  char s[20];
   for(uint8_t i=0;i<4;i++){
-    sendToScreen ("b0.pic=" + String(toolbar[i].idx_image));
-    sendToScreen ("b0.pic2=" + String(toolbar[i].idx_image));
+    sprintf(s, "b%u.pic=%u", i, _toolbar[i].idx_image); sendToScreen(s);
+    sprintf(s, "b%u.pic2=%u", i, _toolbar[i].idx_image); sendToScreen(s);
   }
 }
 
 
 void State_toolbar_0::on_state(){ 
-  manage_buttons(&toolbar);//State_toolbar_btn::on_state();
+  manage_buttons(&_toolbar[0]);//State_toolbar_btn::on_state();
 
   if (btBleu.pressed()){
     appendLog("requesting OVERRIDE_FEED\n");
@@ -128,19 +125,16 @@ void State_toolbar_1::on_enter(){
   appendLog("State_toolbar_2::on_enter\n");
   #endif
 
-  /*sendToScreen ("b0.pic=19"); sendToScreen ("b0.pic2=19");
-  sendToScreen ("b1.pic=20"); sendToScreen ("b1.pic2=20");
-  sendToScreen ("b2.pic=21"); sendToScreen ("b2.pic2=21");
-  sendToScreen ("b3.pic=21"); sendToScreen ("b3.pic2=21");*/
+  char s[20];
   for(uint8_t i=0;i<4;i++){
-    sendToScreen ("b0.pic=" + String(toolbar[i].idx_image));
-    sendToScreen ("b0.pic2=" + String(toolbar[i].idx_image));
+    sprintf(s, "b%u.pic=%u", i, _toolbar[i].idx_image); sendToScreen(s);
+    sprintf(s, "b%u.pic2=%u", i, _toolbar[i].idx_image); sendToScreen(s);
   }
 }
 
 
 void State_toolbar_1::on_state(){
-  manage_buttons(&toolbar);//State_toolbar_btn::on_state();
+  manage_buttons(&_toolbar[0]);
   
   if (btBleu.pressed()){
     appendLog("requesting OVERRIDE_FEED\n");

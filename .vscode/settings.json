@@ -19,6 +19,8 @@
         "fstream": "cpp",
         "iosfwd": "cpp",
         "sstream": "cpp",
-        "streambuf": "cpp"
-    }
+        "streambuf": "cpp",
+        "random": "cpp"
+    },
+    "cmake.configureOnOpen": false
 }

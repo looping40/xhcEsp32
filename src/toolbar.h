@@ -11,8 +11,6 @@ typedef struct {
     buttonCode_en keyCode;
 }toolbarItem_t;
 
-typedef toolbarItem_t toolbar4[4];
-
 class Fsm_toolbar: public Fsm{
 public:
   Fsm_toolbar (State* initial_state);
@@ -33,13 +31,13 @@ public:
 
 class State_toolbar_btn: public State{
 protected: 
-  void manage_buttons(toolbar4* aToolbar);
+  void manage_buttons(toolbarItem_t* aToolbar);
 };
 
 
 class State_toolbar_0: public State_toolbar_btn{
 private:
-  toolbarItem_t toolbar[4] = {
+  toolbarItem_t _toolbar[4] = {
     {.btn=&btPad1, .idx_image=6,  .fsm_cde=cdeFsm_en::CDE_NONE, .keyCode=buttonCode_en::BUTTON_START_PAUSE},
     {.btn=&btPad2, .idx_image=8,  .fsm_cde=cdeFsm_en::CDE_NONE, .keyCode=buttonCode_en::BUTTON_STOP},
     {.btn=&btPad3, .idx_image=5,  .fsm_cde=cdeFsm_en::CDE_GOTO_ZERO_AXIS, .keyCode=buttonCode_en::BUTTON_NOT_USED},
@@ -53,7 +51,7 @@ public:
 
 class State_toolbar_1: public State_toolbar_btn{
 private:
-  toolbarItem_t toolbar[4] = {
+  toolbarItem_t _toolbar[4] = {
     {.btn=&btPad1, .idx_image=4,  .fsm_cde=cdeFsm_en::CDE_HOME_AXIS, .keyCode=buttonCode_en::BUTTON_NOT_USED},
     {.btn=&btPad2, .idx_image=20, .fsm_cde=cdeFsm_en::CDE_SET_ZERO_AXIS, .keyCode=buttonCode_en::BUTTON_NOT_USED},
     {.btn=&btPad3, .idx_image=21, .fsm_cde=cdeFsm_en::CDE_NONE, .keyCode=buttonCode_en::BUTTON_NOT_USED},
