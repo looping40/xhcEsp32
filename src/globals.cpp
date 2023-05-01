@@ -44,6 +44,8 @@ KeyCode_Button btPad4(16);
 KeyCode_Button btEncLeft(7);
 KeyCode_Button btEncRight(8);
 
+KeyCode_Button btEstop(34);
+
 Report_buttons report_btns;
 
 Encoder encWheel(3,4);

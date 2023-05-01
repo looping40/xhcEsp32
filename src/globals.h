@@ -28,6 +28,8 @@ extern KeyCode_Button btPad2;
 extern KeyCode_Button btPad3;
 extern KeyCode_Button btPad4;
 
+extern KeyCode_Button btEstop;
+
 extern KeyCode_Button btEncLeft;
 extern KeyCode_Button btEncRight;
 
@@ -80,6 +82,7 @@ enum buttonCode_en {
   BUTTON_HOME_Y      = 0x16,
   BUTTON_HOME_Z      = 0x17,
   BUTTON_HOME_A      = 0x18,
+  BUTTON_ESTOP       = 0x19,
 
   BUTTON_NOT_USED
 };

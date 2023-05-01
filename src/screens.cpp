@@ -36,6 +36,11 @@ bool getCommState(){
 
 
 void fsm_task(){
+  if (btEstop.pressed()){
+    appendLog("requesting EStop\n");
+    report_btns.press(&btEstop, BUTTON_HOME);
+  }
+
   cdeFsm_en cde = fsm_cde.get();
   if (cde != CDE_NONE){
     #ifdef DBG_FSM
@@ -193,6 +198,8 @@ void State_init::on_enter(){
   btPad2.begin();
   btPad3.begin();
   btPad4.begin();
+
+  btEstop.begin();
 
   sendToScreen("bauds=115200");
   Serial1.flush();
