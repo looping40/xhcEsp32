@@ -8,7 +8,7 @@
 #include "toolbar.h"
 #include "cde_fsm.h"
 
-//#define printDbg
+#define printDbg
 #define DBG_FSM
 
 State_init state_init;
@@ -433,7 +433,7 @@ void State_override_feed::on_state(){
   pendant.setReport_wheelSpeed(pendant.getWheelSpeed());//in_report.wheel = deltaWheel;
   
   #ifdef printDbg
-  appendLog("feedOvr: %d\n", deltaWheel);
+  //FIXME appendLog("feedOvr: %d\n", deltaWheel);
   #endif
 
   if (btJaune.pressed() or btBleu.pressed()){
@@ -559,7 +559,7 @@ void State_home_axis::on_state(){
 
   if(btEncLeft.pressed()){
     #ifdef printDbg
-    appendLog("Call home axis on %u\n" + QUADRA_TO_STEP(idxAxis));
+    //FIXME appendLog("Call home axis on %u\n" + QUADRA_TO_STEP(idxAxis));
     #endif
     
     //request homing
@@ -667,7 +667,7 @@ void State_setZero_axis::on_state(){
 
   if(btEncLeft.pressed()){
     #ifdef printDbg
-    appendLog("Call touchoff on axis %u\n" + idxCurAxis);
+    appendLog("Call touchoff on axis %u\n" + pendant.getIdxCurAxis());
     #endif
     
     //Request zero for current axis
@@ -775,7 +775,7 @@ void State_gotoZero_axis::on_state(){
 
   if(btEncLeft.pressed()){
     #ifdef printDbg
-    appendLog("Call touchoff on axis %u\n" + idxCurAxis);
+    appendLog("Call touchoff on axis %u\n" + pendant.getIdxCurAxis());
     #endif
     
     //Request touchoff for current axis

@@ -31,26 +31,67 @@ long deltaEncRight = 0;
 long oldEncLeft  = 0;
 long oldEncRight  = 0;
 
-
-KeyCode_Button btBleu(11);
-KeyCode_Button btJaune(12); 
-KeyCode_Button btVert(13);
+/*
+KeyCode_Button btBleu(36);
+KeyCode_Button btJaune(37); 
+KeyCode_Button btVert(38);
     
-KeyCode_Button btPad1(15);
-KeyCode_Button btPad2(14);
-KeyCode_Button btPad3(17);
-KeyCode_Button btPad4(16);
+KeyCode_Button btPad1(39);
+KeyCode_Button btPad2(40);
+KeyCode_Button btPad3(41);
+KeyCode_Button btPad4(42);
 
-KeyCode_Button btEncLeft(7);
-KeyCode_Button btEncRight(8);
+KeyCode_Button btEncLeft(9);
+KeyCode_Button btEncRight(10);
 
-KeyCode_Button btEstop(34);
-
-Report_buttons report_btns;
+KeyCode_Button btEstop(35);
 
 Encoder encWheel(3,4);
 Encoder encLeft(5,6);
-Encoder encRight(10,9);
+Encoder encRight(10,9);*/
+
+Report_buttons report_btns;
+
+#define S2
+#ifdef S2
+//S2
+Encoder encLeft(4,3);
+Encoder encRight(5,6);
+Encoder encWheel (7,8);
+
+KeyCode_Button btEncLeft(9);
+KeyCode_Button btEncRight(10);
+
+KeyCode_Button btVert(36);
+KeyCode_Button btJaune(37); 
+KeyCode_Button btBleu(38);
+
+KeyCode_Button btPad1(39);
+KeyCode_Button btPad2(40); 
+KeyCode_Button btPad3(41);
+KeyCode_Button btPad4(42);
+
+KeyCode_Button btEstop(35);
+#else
+//S3
+Encoder encLeft(6,7);
+Encoder encRight(15,16);
+Encoder encWheel (17,18);
+
+KeyCode_Button btEncLeft(8);
+KeyCode_Button btEncRight(3);
+
+KeyCode_Button btBleu(36);
+KeyCode_Button btJaune(35); 
+KeyCode_Button btVert(0);
+
+KeyCode_Button btPad1(37);
+KeyCode_Button btPad2(38); 
+KeyCode_Button btPad3(39);
+KeyCode_Button btPad4(40);
+
+KeyCode_Button btEstop(45);
+#endif
 
 
 void sendToScreen(String msg){

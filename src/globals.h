@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <Button.h>
 #include <Encoder.h>
+#include <Wire.h>
 #include "USBHID_HXC04.h"
 #include "Report_buttons.h"
 #include "cde_fsm.h"

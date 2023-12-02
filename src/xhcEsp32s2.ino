@@ -90,8 +90,8 @@ void loop() {
   }else{
     deltaEncLeft = 0;
   }
-  //if (deltaEncRight)
-  //  appendLog("deltaEncLeft:%d %d\n", deltaEncLeft, newEncLeft);
+  if (deltaEncRight)
+    appendLog("deltaEncLeft:%d %d\n", deltaEncLeft, newEncLeft);
 
   long newEncRight = encRight.read();
   if (abs(newEncRight - oldEncRight) >= 4){
@@ -100,8 +100,8 @@ void loop() {
   }else{
     deltaEncRight = 0;
   }
-  //if (deltaEncRight)
-  //  appendLog("deltaEncRight:%d %d\n", deltaEncRight, newEncRight);
+  if (deltaEncRight)
+    appendLog("deltaEncRight:%d %d\n", deltaEncRight, newEncRight);
 
   //For debugging purpose
   if (Serial.available() > 0) {
