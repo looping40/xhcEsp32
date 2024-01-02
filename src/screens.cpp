@@ -340,31 +340,13 @@ void State_main::update_screen(){
 
   //X (or A) pos workspace position
   if (pendant.getAxisPosChanged(0)){
-    switch (pendant.getCurAxisWheelMode()){
-      case wheel_mode_en::X_DIR:
         sendToScreen ("w0i.val=" + String(pendant.getAxisPos(0).p_int));
         sendToScreen ("w0f.val=" + String(pendant.getAxisPos(0).p_frac));
-        break;
-
-      case wheel_mode_en::A_DIR:
-        sendToScreen ("w3i.val=" + String(pendant.getAxisPos(0).p_int));
-        sendToScreen ("w3f.val=" + String(pendant.getAxisPos(0).p_frac));
-        break;
-    }
   }
   //X (or A) pos machine position
   if (pendant.getAxisPosChanged(3)){
-    switch (pendant.getCurAxisWheelMode()){
-      case wheel_mode_en::X_DIR:
         sendToScreen ("m0i.val=" + String(pendant.getAxisPos(3).p_int));
         sendToScreen ("m0f.val=" + String(pendant.getAxisPos(3).p_frac));
-        break;
-
-      case wheel_mode_en::A_DIR:
-        sendToScreen ("m3i.val=" + String(pendant.getAxisPos(3).p_int));
-        sendToScreen ("m3f.val=" + String(pendant.getAxisPos(3).p_frac));
-        break;
-    }
   }
 
     //Y pos workspace position
@@ -646,7 +628,7 @@ void State_home_axis::update_screen(){
 void State_setZero_axis::on_enter(){
   //isBtReady[en_Pad2] = true;
   #ifdef DBG_FSM
-  appendLog("page ZERO AXIS\n");
+  appendLog("page SET ZERO AXIS\n");
   #endif
   sendToScreen ("page 3");
   
@@ -754,7 +736,7 @@ void State_setZero_axis::update_screen(){
 void State_gotoZero_axis::on_enter(){
   //isBtReady[en_Pad2] = true;
   #ifdef DBG_FSM
-  appendLog("page TOUCH OFF AXIS\n");
+  appendLog("page GOTO ZERO AXIS\n");
   #endif
   sendToScreen ("page 5");
 
@@ -775,7 +757,7 @@ void State_gotoZero_axis::on_state(){
 
   if(btEncLeft.pressed()){
     #ifdef printDbg
-    appendLog("Call touchoff on axis %u\n" + pendant.getIdxCurAxis());
+    appendLog("Call gotoZero on axis %u\n" + pendant.getIdxCurAxis());
     #endif
     
     //Request touchoff for current axis

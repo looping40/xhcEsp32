@@ -119,10 +119,10 @@ void State_toolbar_0::on_state(){
 }
 
 
-//***************************** State_toolbar_2 **************************//
+//***************************** State_toolbar_1 **************************//
 void State_toolbar_1::on_enter(){
   #ifdef DBG_FSM
-  appendLog("State_toolbar_2::on_enter\n");
+  appendLog("State_toolbar_1::on_enter\n");
   #endif
 
   char s[20];
@@ -134,7 +134,7 @@ void State_toolbar_1::on_enter(){
 
 
 void State_toolbar_1::on_state(){
-  manage_buttons(&_toolbar[0]);
+  manage_buttons(&_toolbar[0]); 
   
   if (btBleu.pressed()){
     appendLog("requesting OVERRIDE_FEED\n");

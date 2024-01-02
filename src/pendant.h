@@ -83,15 +83,16 @@ class Pendant {
     void setReport_wheelSpeed(int8_t newCount);
 
     //wheel
-    void calcSpeed(long newWheelCount);
+    void calcSpeed(int32_t newWheelCount);
     int8_t getWheelSpeed() {return _wheelSpeed;};
+    int32_t getOldWheelCount() { return _oldWheelCount;};
 
   private:
     whb0x_in_data _in_report = { 0 };
     whb04_out_data _out_report = { 0 };
 
     hw_timer_t *_timerWheel = NULL;
-    long _oldWheelCount;
+    int32_t _oldWheelCount;
 
     bool _doSendUsb = false;
 
