@@ -6,22 +6,38 @@
 #define WHBxx_MAGIC 0xFDFE 
 
 Pendant pendant;
+bool doCalcSpeed = false;
 
 void IRAM_ATTR onTimerWheel(){
-  pendant.calcSpeed(encWheel.read());
+  //pendant.calcSpeed();
+  doCalcSpeed = true;
 }
 
 
-void Pendant::calcSpeed(long newWheelCount){
-    _wheelSpeed = (newWheelCount - _oldWheelCount) >> 2;
+void Pendant::calcSpeed(){
+    _wheelSpeed = (_curWheelCount - _oldWheelCount) >> 2;
     
     if (_wheelSpeed > 10)
         _wheelSpeed = 10;
     else if (_wheelSpeed < -10)
         _wheelSpeed = -10;
+    
+    if (_wheelSpeed){
+        _oldWheelCount = _curWheelCount;
+    }
 
-    _oldWheelCount = newWheelCount;
+    //appendLog(">old:%d\n>new:%d\n>speed:%d\n", _oldWheelCount, _curWheelCount, _wheelSpeed);
 }
+
+
+void Pendant::readWheelPos(){
+    _curWheelCount = encWheel.read();
+}
+
+
+int8_t Pendant::getWheelSpeed() {
+    return _wheelSpeed;
+};
 
 
 Pendant::Pendant(){
@@ -40,8 +56,9 @@ bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
   static uint8_t tmp_buff[TMP_BUFF_SIZE];
   static const uint8_t BLANK[CHUNK_SIZE] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
   
+  //check if buffer is correctly fill : not full of 0xFF
   if (!memcmp(data->buffer, &BLANK, CHUNK_SIZE)){
-    //appendLog("Blank found on offset 0x%.2X, droping\n", offset + CHUNK_SIZE);
+    appendLog("Blank found on offset 0x%.2X, droping\n", offset + CHUNK_SIZE);
     magic_found = 0;
     offset = 0;
     return false;
@@ -60,7 +77,7 @@ bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
     return false;
 
   memcpy( &tmp_buff[offset], data->buffer, CHUNK_SIZE );
-  memset((uint8_t *)data->buffer, 0xFF, data->len);
+  memset((uint8_t *)data->buffer, 0xFF, data->len); //fill recv buff with 0xFF for later check
   offset+=CHUNK_SIZE;
   
   #ifdef SHOW_HID_PACKET
@@ -90,6 +107,7 @@ bool Pendant::recev(arduino_usb_hid_vendor_event_data_t* data){
   return true;
 }
 
+
 void Pendant::update(){
     setPosAxis(&_out_report.pos[0]);
     setRpm(_out_report.sspeed);
@@ -98,6 +116,7 @@ void Pendant::update(){
     setFeedOvr(_out_report.feedrate_ovr);
     setStepMultIdx(_out_report.step_mul);
 }
+
 
 void Pendant::send(){
   if (!_doSendUsb)
@@ -292,6 +311,7 @@ void Pendant::setFeed(int newFeed){
         _feedChanged = true;
     }
 }
+
 
 int Pendant::getFeedOvr(){
     _feedOvrChanged = false;

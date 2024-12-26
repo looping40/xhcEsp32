@@ -85,17 +85,17 @@ char receivedChar;
 void loop() {
   long newEncLeft = encLeft.read();
   if (abs(newEncLeft - oldEncLeft) >= 4){
-	deltaEncLeft = (newEncLeft - oldEncLeft) >> 2; //div 4
+	  deltaEncLeft = (newEncLeft - oldEncLeft) >> 2; //div 4
     oldEncLeft += deltaEncLeft << 2; //round(4)
   }else{
     deltaEncLeft = 0;
   }
-  if (deltaEncRight)
+  if (deltaEncLeft)
     appendLog("deltaEncLeft:%d %d\n", deltaEncLeft, newEncLeft);
 
   long newEncRight = encRight.read();
   if (abs(newEncRight - oldEncRight) >= 4){
-	deltaEncRight = (newEncRight - oldEncRight) >> 2; //div 4
+	  deltaEncRight = (newEncRight - oldEncRight) >> 2; //div 4
     oldEncRight += deltaEncRight << 2; //round(4)
   }else{
     deltaEncRight = 0;
@@ -107,11 +107,11 @@ void loop() {
   if (Serial.available() > 0) {
     receivedChar = Serial.read();
     
-    if (receivedChar == '0'){
+    if (receivedChar == 'p'){
       pendant.print_values();
     }
 
-    if( receivedChar == '1'){
+    if( receivedChar == 'r'){
       ESP.restart();
     }
 

@@ -82,9 +82,6 @@ void Fsm_xhc04::update_screen(){
 
 //*********************************** State_xhc04 **************************//
 uint8_t State_xhc04::getNextIdxStepMult(uint8_t curIdx, int8_t delta){
-  if (!delta)
-    return curIdx;
-
   if (delta > 0)
     while (( curIdx < (sizeof(STEP_MULT)/sizeof(STEP_MULT[0]))-1) && delta){
       curIdx++;
@@ -284,21 +281,30 @@ void State_main::on_state(){
     setIdxTargetStepMult( getNextIdxStepMult(getIdxTargetStepMult(), deltaEncRight));
 
   //Manage step multiplier
-  if(getIdxTargetStepMult() >  pendant.getStepMultIdx()){
+  if(getIdxTargetStepMult() > pendant.getStepMultIdx()){
     //appendLog("+idxTargetStepMult=%d  linuxcnc=%d\n", getIdxTargetStepMult(), pendant.getStepMultIdx());
     if(report_btns.press(&fsmButton, BUTTON_STEP_UP)){
-      appendLog("Pressed BUTTON_STEP_UP\n");
+      //appendLog("Pressed BUTTON_STEP_UP\n");
     }
   }
   if (getIdxTargetStepMult() < pendant.getStepMultIdx() ){
     //appendLog("-idxTargetStepMult=%d  linuxcnc=%d\n", getIdxTargetStepMult(), pendant.getStepMultIdx());
     if(report_btns.press(&fsmButton, BUTTON_STEP_DOWN)){
-      appendLog("Pressed BUTTON_STEP_DOWN\n");
+      //appendLog("Pressed BUTTON_STEP_DOWN\n");
     }
   } 
 
+  pendant.readWheel();
+
   //Manage wheel
+  if (doCalcSpeed){
+    pendant.calcSpeed();
+    doCalcSpeed = false;
+  }
   pendant.setReport_wheelSpeed(pendant.getWheelSpeed());
+
+  //if (pendant.getWheelSpeed())
+  //  appendLog(">wheelSpeed:%d\n", pendant.getWheelSpeed());
 
   //Manage toolbar
   if (btVert.pressed()){

@@ -83,15 +83,17 @@ class Pendant {
     void setReport_wheelSpeed(int8_t newCount);
 
     //wheel
-    void calcSpeed(long newWheelCount);
-    int8_t getWheelSpeed() {return _wheelSpeed;};
+    void calcSpeed();
+    void readWheelPos();
+    int8_t getWheelSpeed();
 
   private:
     whb0x_in_data _in_report = { 0 };
     whb04_out_data _out_report = { 0 };
 
     hw_timer_t *_timerWheel = NULL;
-    long _oldWheelCount;
+    int32_t _curWheelCount = 0, _oldWheelCount = 0;
+    int32_t _wheelSpeed;  //-10 .. +10
 
     bool _doSendUsb = false;
 
@@ -115,8 +117,6 @@ class Pendant {
 
     uint8_t _stepMultIdx = 0;
     bool _stepMultIdxChanged = false;
-
-    int8_t _wheelSpeed;  //-10 .. +10
 };
 
 

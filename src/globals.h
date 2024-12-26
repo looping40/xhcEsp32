@@ -16,9 +16,9 @@ extern long deltaEncRight;
 extern long oldEncLeft;
 extern long oldEncRight;
 
-extern long accWheelPos;
+/*extern long accWheelPos;
 extern long accEncLeft;
-extern long accEncRight;
+extern long accEncRight;*/
 
 extern KeyCode_Button btJaune; 
 extern KeyCode_Button btBleu;
@@ -42,6 +42,8 @@ extern Report_buttons report_btns;
 extern Encoder encWheel;
 extern Encoder encLeft;
 extern Encoder encRight;
+
+extern bool doCalcSpeed;
  
 #define NB_AXIS 3
 

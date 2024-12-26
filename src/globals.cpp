@@ -52,9 +52,7 @@ Encoder encRight(10,9);*/
 
 Report_buttons report_btns;
 
-#define S2
-#ifdef S2
-//S2
+#ifdef ESP32_S2
 Encoder encLeft(4,3);
 Encoder encRight(5,6);
 Encoder encWheel (7,8);
@@ -72,8 +70,9 @@ KeyCode_Button btPad3(41);
 KeyCode_Button btPad4(42);
 
 KeyCode_Button btEstop(35);
-#else
-//S3
+#endif
+
+#ifdef ESP32_S3
 Encoder encLeft(6,7);
 Encoder encRight(15,16);
 Encoder encWheel (17,18);
