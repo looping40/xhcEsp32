@@ -32,8 +32,9 @@ void Pendant::calcSpeed(){
 }
 
 
-void Pendant::readWheelPos(){
+int32_t Pendant::readWheelPos(){
     _curWheelCount = encWheel.read();
+    return _curWheelCount;
 }
 
 

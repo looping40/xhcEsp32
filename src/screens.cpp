@@ -424,7 +424,7 @@ void State_override_feed::on_enter(){
   //appendLog("saving WheelMode=0x%.2X  IdxStepMul=%u\n", savedCurAxisWheelMode, savedCurIdxStepMult);
   pendant.setAxisFromWheelMode(wheel_mode_en::ADJ_FEED);
   pendant.setReport_wheelMode(wheel_mode_en::ADJ_FEED);
-
+  
   //update comm state
   if (_commState){
     sendToScreen ("comm.bco=1024");
@@ -436,7 +436,14 @@ void State_override_feed::on_enter(){
 
 
 void State_override_feed::on_state(){
-  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());//in_report.wheel = deltaWheel;
+  pendant.readWheelPos();
+
+  //Manage wheel
+  if (doCalcSpeed){
+    pendant.calcSpeed();
+    doCalcSpeed = false;
+  }
+  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());
   
   #ifdef printDbg
   //FIXME appendLog("feedOvr: %d\n", deltaWheel);
@@ -507,7 +514,14 @@ void State_override_spindle::on_enter(){
 
 
 void State_override_spindle::on_state(){
-  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());//in_report.wheel = 0;
+  pendant.readWheelPos();
+
+  //Manage wheel
+  if (doCalcSpeed){
+    pendant.calcSpeed();
+    doCalcSpeed = false;
+  }
+  pendant.setReport_wheelSpeed(pendant.getWheelSpeed());
 
   if (btJaune.pressed() || btJaune.pressed()){
     fsm_cde.set(CDE_MAIN); 

@@ -84,7 +84,7 @@ class Pendant {
 
     //wheel
     void calcSpeed();
-    void readWheelPos();
+    int32_t readWheelPos();
     int8_t getWheelSpeed();
 
   private:
