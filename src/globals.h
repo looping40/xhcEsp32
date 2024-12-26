@@ -16,10 +16,6 @@ extern long deltaEncRight;
 extern long oldEncLeft;
 extern long oldEncRight;
 
-/*extern long accWheelPos;
-extern long accEncLeft;
-extern long accEncRight;*/
-
 extern KeyCode_Button btJaune; 
 extern KeyCode_Button btBleu;
 extern KeyCode_Button btVert;

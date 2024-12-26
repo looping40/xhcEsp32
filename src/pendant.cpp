@@ -2,6 +2,8 @@
 #include "globals.h"
 #include "log.h"
 
+//#define SHOW_HID_PACKET
+
 
 #define WHBxx_MAGIC 0xFDFE 
 
@@ -134,8 +136,8 @@ void Pendant::send(){
     //Serial.printf( "HidVendor write succeeded(%u)\n", sent);
     #ifdef SHOW_HID_PACKET
     appendLog("Sending: ");
-    uint8_t *pInt = (uint8_t*)(&in_report);
-    for (uint8_t i=0; i < sizeof(in_report); i++){
+    uint8_t *pInt = (uint8_t*)(&_in_report);
+    for (uint8_t i=0; i < sizeof(_in_report); i++){
         appendLog( "%.2X ", *pInt);
         pInt++;
     }    
@@ -271,6 +273,8 @@ void Pendant::setPosAxis(posAxis_t *newPos){
 
         posAxisChanged[idxAxis] = (_curPosAxis[idxAxis].p_int != tmp_int ) ||
                                   (_curPosAxis[idxAxis].p_frac != tmp_frac);
+        //if (posAxisChanged[idxAxis] ) 
+        //    appendLog("posAxisChanged[%u] \n", idxAxis);
         
         _curPosAxis[idxAxis].p_int = tmp_int;
         _curPosAxis[idxAxis].p_frac = tmp_frac;

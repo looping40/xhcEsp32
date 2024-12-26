@@ -294,7 +294,7 @@ void State_main::on_state(){
     }
   } 
 
-  pendant.readWheel();
+  pendant.readWheelPos();
 
   //Manage wheel
   if (doCalcSpeed){
@@ -652,7 +652,7 @@ void State_home_axis::update_screen(){
 void State_setZero_axis::on_enter(){
   //isBtReady[en_Pad2] = true;
   #ifdef DBG_FSM
-  appendLog("page ZERO AXIS\n");
+  appendLog("page SET ZERO AXIS\n");
   #endif
   sendToScreen ("page 3");
   
@@ -760,7 +760,7 @@ void State_setZero_axis::update_screen(){
 void State_gotoZero_axis::on_enter(){
   //isBtReady[en_Pad2] = true;
   #ifdef DBG_FSM
-  appendLog("page TOUCH OFF AXIS\n");
+  appendLog("page GOTO ZERO AXIS\n");
   #endif
   sendToScreen ("page 5");
 
@@ -781,7 +781,7 @@ void State_gotoZero_axis::on_state(){
 
   if(btEncLeft.pressed()){
     #ifdef printDbg
-    appendLog("Call touchoff on axis %u\n" + pendant.getIdxCurAxis());
+    appendLog("Call gotoZero on axis %u\n" + pendant.getIdxCurAxis());
     #endif
     
     //Request touchoff for current axis

@@ -31,25 +31,6 @@ long deltaEncRight = 0;
 long oldEncLeft  = 0;
 long oldEncRight  = 0;
 
-/*
-KeyCode_Button btBleu(36);
-KeyCode_Button btJaune(37); 
-KeyCode_Button btVert(38);
-    
-KeyCode_Button btPad1(39);
-KeyCode_Button btPad2(40);
-KeyCode_Button btPad3(41);
-KeyCode_Button btPad4(42);
-
-KeyCode_Button btEncLeft(9);
-KeyCode_Button btEncRight(10);
-
-KeyCode_Button btEstop(35);
-
-Encoder encWheel(3,4);
-Encoder encLeft(5,6);
-Encoder encRight(10,9);*/
-
 Report_buttons report_btns;
 
 #ifdef ESP32_S2
@@ -60,14 +41,14 @@ Encoder encWheel (7,8);
 KeyCode_Button btEncLeft(9);
 KeyCode_Button btEncRight(10);
 
-KeyCode_Button btVert(36);
+KeyCode_Button btVert(38);
 KeyCode_Button btJaune(37); 
-KeyCode_Button btBleu(38);
+KeyCode_Button btBleu(36);
 
-KeyCode_Button btPad1(39);
-KeyCode_Button btPad2(40); 
-KeyCode_Button btPad3(41);
-KeyCode_Button btPad4(42);
+KeyCode_Button btPad1(40);
+KeyCode_Button btPad2(39); 
+KeyCode_Button btPad3(42);
+KeyCode_Button btPad4(41);
 
 KeyCode_Button btEstop(35);
 #endif
