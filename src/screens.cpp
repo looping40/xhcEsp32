@@ -569,6 +569,7 @@ void State_home_axis::on_enter(){
   }else{
     sendToScreen ("comm.bco=63488");
   }
+  sendToScreen ("b0.val=0"); 
   sendToScreen ("vis comm,1");
 }
 
@@ -581,34 +582,19 @@ void State_home_axis::on_state(){
     #ifdef printDbg
     //FIXME appendLog("Call home axis on %u\n" + QUADRA_TO_STEP(idxAxis));
     #endif
+
+    //Show button down
+    sendToScreen ("b0.val=1");
     
     //request homing
-    switch(pendant.getIdxCurAxis()){
-      case 0:
-        appendLog("Requesting HOME AXIS All\n");
-        report_btns.press(&btEncLeft, BUTTON_HOME);
-        break;
+    appendLog("Requesting HOME AXIS All\n");
+    report_btns.press(&btEncLeft, BUTTON_HOME);
+  }
 
-      case 1:
-        appendLog("Requesting HOME AXIS X\n");
-        report_btns.press(&btEncLeft, BUTTON_HOME_X);
-        break;
-
-      case 2:
-        appendLog("Requesting HOME AXIS Y\n");
-        report_btns.press(&btEncLeft, BUTTON_HOME_Y);
-        break;
-
-      case 3:
-        appendLog("Requesting HOME AXIS Z\n");
-        report_btns.press(&btEncLeft, BUTTON_HOME_Z);
-        break;
-
-      case 4:
-        appendLog("Requesting HOME AXIS A\n");
-        report_btns.press(&btEncLeft, BUTTON_HOME_A);
-        break;
-    }    
+  if(btEncLeft.released()){
+    //Show button up
+    sendToScreen ("b0.val=0");
+    appendLog("b0.val=0\n");
   }
 
   if (btPad1.pressed() || btPad2.pressed() || btBleu.pressed() || btJaune.pressed()){
@@ -628,36 +614,6 @@ void State_home_axis::update_screen(){
     }else{
       sendToScreen ("comm.bco=63488");
     }
-  }
-
-  uint8_t i = 0;
-  while (i < 7) {
-    switch (i){
-      case 0:
-      case 1:
-      case 2:
-      case 3:
-        if (pendant.getIdxCurAxis() == i){
-          sendToScreen ("r" + String(i) + ".val=1");
-        } else {
-          sendToScreen ("r" + String(i) + ".val=0");
-        }
-        break;
-
-      case 4:
-      case 5:
-        break;
-
-      case 6:
-        if (pendant.getIdxCurAxis() == i){
-          sendToScreen ("r" + String(i-2) + ".val=1");
-        } else {
-          sendToScreen ("r" + String(i-2) + ".val=0");
-        }
-        break;
-    }
-    
-    i++;
   }
 }
 

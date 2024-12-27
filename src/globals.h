@@ -77,11 +77,7 @@ enum buttonCode_en {
   BUTTON_MACRO_7     = 0x12,
   BUTTON_STOP        = 0x13,
   BUTTON_RESET       = 0x14,
-  BUTTON_HOME_X      = 0x15,
-  BUTTON_HOME_Y      = 0x16,
-  BUTTON_HOME_Z      = 0x17,
-  BUTTON_HOME_A      = 0x18,
-  BUTTON_ESTOP       = 0x19,
+  BUTTON_ESTOP       = 0x15,
 
   BUTTON_NOT_USED
 };

@@ -87,6 +87,13 @@ void State_toolbar_btn::manage_buttons(toolbarItem_t* aToolbar){
         appendLog("Requesting Fsm command(%u)\n", aToolbar->fsm_cde);
       }
     }
+
+    if(aToolbar->btn->released()){
+      if (aToolbar->keyCode != buttonCode_en::BUTTON_NOT_USED){
+        report_btns.release(&btPad3);
+        appendLog("Releasing button (0x%.2X)\n", aToolbar->keyCode);
+      }
+    }
     aToolbar++;
   }
 }

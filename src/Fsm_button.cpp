@@ -1,4 +1,5 @@
 #include "Fsm_button.h"
+#include "log.h"
 
 State_btn_init state_btn_init;
 State_btn_pushed state_btn_pushed;
@@ -20,6 +21,7 @@ Fsm_Button::Fsm_Button(State* initial_state) : Fsm(initial_state){
     
     state_btn_released.setKeyCode(&this->_keyCode);
 }
+
 
 void Fsm_Button::press(uint8_t value){
     if (value != _keyCode){
@@ -43,6 +45,7 @@ bool Fsm_Button::released(){
 void State_btn_released::setKeyCode(uint8_t* pkeyCode){
     _pValue = pkeyCode;
 }
+
 
 void State_btn_released::on_enter(){
     if (_pValue)
