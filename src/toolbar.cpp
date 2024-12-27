@@ -78,7 +78,7 @@ void State_toolbar_btn::manage_buttons(toolbarItem_t* aToolbar){
   for(uint8_t i=0;i<4;i++){
     if(aToolbar->btn->pressed()){
       if (aToolbar->keyCode != buttonCode_en::BUTTON_NOT_USED){
-        report_btns.press(&btPad3, aToolbar->keyCode);
+        report_btns.press(aToolbar->btn, aToolbar->keyCode);
         appendLog("Pressing button (0x%.2X)\n", aToolbar->keyCode);
       }
 
@@ -90,7 +90,7 @@ void State_toolbar_btn::manage_buttons(toolbarItem_t* aToolbar){
 
     if(aToolbar->btn->released()){
       if (aToolbar->keyCode != buttonCode_en::BUTTON_NOT_USED){
-        report_btns.release(&btPad3);
+        report_btns.release(aToolbar->btn);
         appendLog("Releasing button (0x%.2X)\n", aToolbar->keyCode);
       }
     }
